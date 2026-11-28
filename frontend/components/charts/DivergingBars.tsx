@@ -9,7 +9,8 @@ export interface DivergingItem {
 
 /**
  * Diverging bar chart around a dashed zero line. Positive bars are blue and round on
- * the right; negative bars are amber and round on the left. `maxPts` is the half-width.
+ * the right; negative bars are amber and round on the left. As in the design, a bar of `maxPts`
+ * would span the full track (width% = |pts| / maxPts × 100), capped at the half.
  */
 export function DivergingBars({
   items,
@@ -28,7 +29,7 @@ export function DivergingBars({
     <ul className="m-0 list-none p-0">
       {items.map((d) => {
         const v = d.effect * 100;
-        const w = Math.min(50, (Math.abs(v) / maxPts) * 50);
+        const w = Math.min(50, (Math.abs(v) / maxPts) * 100); // same scale as the design: maxPts = full width
         const pos = v > 0;
         return (
           <li
