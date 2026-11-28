@@ -1,10 +1,10 @@
-import { Skeleton } from "@/components/ui/states";
+import { Skeleton, Unavailable } from "@/components/ui/states";
 import { QUADRANTS, SEGMENTS } from "@/lib/segments";
 import type { Country, Meta } from "@/lib/types";
 
-export function LeverCard({ meta }: { meta: Meta | undefined }) {
+export function LeverCard({ meta, failed }: { meta: Meta | undefined; failed: boolean }) {
   const lever = meta?.summary?.biggest_lever;
-  if (meta && !lever) return null;
+  if (failed || (meta && !lever)) return null;
   return (
     <div className="relative overflow-hidden rounded-card bg-mint p-[26px] text-mint-ink">
       <div aria-hidden="true" className="absolute -right-10 -top-10 h-[150px] w-[150px] rounded-full bg-mint-soft" />
@@ -24,12 +24,14 @@ export function LeverCard({ meta }: { meta: Meta | undefined }) {
   );
 }
 
-export function SegmentMix({ list, regionName }: { list: Country[] | undefined; regionName: string }) {
+export function SegmentMix({ list, regionName, failed }: { list: Country[] | undefined; regionName: string; failed: boolean }) {
   const mix = QUADRANTS.map((q) => ({ q, n: (list ?? []).filter((c) => c.quadrant === q).length })).filter((m) => m.n > 0);
   return (
     <div className="card flex-1 p-[26px]">
       <div className="text-[13px] font-medium text-fg-muted">Segment mix · {regionName}</div>
-      {list ? (
+      {failed ? (
+        <Unavailable className="mt-3.5" />
+      ) : list ? (
         <>
           <div className="my-3.5 mb-4 flex h-[18px] gap-[3px] overflow-hidden rounded-pill" aria-hidden="true">
             {mix.map((m) => (

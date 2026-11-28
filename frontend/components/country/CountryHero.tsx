@@ -7,6 +7,7 @@ import { LegendSwatch } from "@/components/ui/SegmentChip";
 import { Skeleton } from "@/components/ui/states";
 import { ordinal } from "@/lib/format";
 import { SEGMENTS } from "@/lib/segments";
+import { colors } from "@/lib/tokens";
 import type { Country, CountryDetail } from "@/lib/types";
 import { boxesIntersect, pathBBox, type Box, type World } from "@/lib/world";
 
@@ -118,10 +119,13 @@ export function CountryHero({
   detail,
   countries,
   world,
+  failed = false,
 }: {
   detail: CountryDetail;
   countries: Country[] | undefined;
   world: World | undefined;
+  /** The country list or the map failed to load: stop showing placeholders. */
+  failed?: boolean;
 }) {
   const router = useRouter();
   const selectId = useId();
@@ -147,7 +151,10 @@ export function CountryHero({
           {detail.name}
         </h1>
         <div className="flex flex-wrap gap-2">
-          <span className="rounded-pill px-3.5 py-1.5 text-[13px] font-bold text-amber-ink" style={{ background: seg.color }}>
+          <span
+            className="rounded-pill px-3.5 py-1.5 text-[13px] font-bold"
+            style={{ background: seg.color, color: detail.quadrant === "lagging" ? colors.fg.DEFAULT : colors.amber.ink }}
+          >
             {seg.label}
           </span>
           <span className="rounded-pill bg-mint-wash px-3.5 py-1.5 text-[13px] font-medium text-fg-bright">{detail.region}</span>
@@ -157,7 +164,7 @@ export function CountryHero({
         </div>
         {ranks ? (
           <p className="m-0 max-w-[480px] text-base leading-[1.55] text-fg-lead">{narrative(detail, ranks)}</p>
-        ) : (
+        ) : failed ? null : (
           <Skeleton className="h-12 max-w-[480px]" />
         )}
         <label htmlFor={selectId} className="mt-1 flex items-center gap-2.5 text-[13px] text-fg-soft">
@@ -180,7 +187,7 @@ export function CountryHero({
         {world && countries ? (
           <LocatorMap world={world} country={detail} all={countries} />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-fg-muted">Loading map…</div>
+          <div className="absolute inset-0 flex items-center justify-center text-fg-muted">{failed ? "Map unavailable" : "Loading map…"}</div>
         )}
       </div>
     </section>

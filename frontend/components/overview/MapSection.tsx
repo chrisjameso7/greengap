@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import { WorldMap } from "@/components/charts/WorldMap";
 import { LegendSwatch, SegmentChip } from "@/components/ui/SegmentChip";
-import { ErrorState, Loading, Skeleton } from "@/components/ui/states";
+import { ErrorState, Loading, Skeleton, Unavailable } from "@/components/ui/states";
 import { fmtPeople, fmtSigned } from "@/lib/format";
 import { QUADRANTS, REGIONS, SEGMENTS, inRegion, type RegionDef, type RegionKey } from "@/lib/segments";
 import { colors } from "@/lib/tokens";
@@ -148,7 +148,7 @@ export function MapCard({
   );
 }
 
-export function GapRankList({ list, loading }: { list: Country[] | undefined; loading: boolean }) {
+export function GapRankList({ list, failed }: { list: Country[] | undefined; failed: boolean }) {
   const ranked = (list ?? [])
     .map((c) => ({ c, gap: c.green_score - c.access_score }))
     .filter((x) => x.gap > 0)
@@ -160,7 +160,9 @@ export function GapRankList({ list, loading }: { list: Country[] | undefined; lo
     <aside aria-label="Largest green gaps" className="card flex flex-[1_1_320px] flex-col gap-2.5 p-[26px]">
       <h2 className="h2">Largest gaps</h2>
       <p className="mb-1.5 mt-0 text-[13px] text-fg-muted">Green readiness minus access</p>
-      {loading ? (
+      {failed ? (
+        <Unavailable />
+      ) : !list ? (
         <Loading label="Loading gaps">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="mb-2.5 h-[62px]" />

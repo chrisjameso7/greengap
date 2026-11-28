@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { SegmentChip } from "@/components/ui/SegmentChip";
-import { Loading, Skeleton } from "@/components/ui/states";
+import { ErrorState, Loading, Skeleton } from "@/components/ui/states";
 import { fmtPeople, fmtSigned } from "@/lib/format";
 import { colors } from "@/lib/tokens";
 import type { Country } from "@/lib/types";
@@ -30,7 +30,17 @@ function ScoreBar({ value, color }: { value: number; color: string }) {
   );
 }
 
-export function CountryTable({ list, regionName }: { list: Country[] | undefined; regionName: string }) {
+export function CountryTable({
+  list,
+  regionName,
+  error,
+  onRetry,
+}: {
+  list: Country[] | undefined;
+  regionName: string;
+  error?: Error;
+  onRetry?: () => void;
+}) {
   const [sort, setSort] = useState<SortKey>("gap");
   const selectId = useId();
   const rows = list ? [...list].sort((a, b) => SORTS[sort].key(b) - SORTS[sort].key(a)) : [];
@@ -52,7 +62,9 @@ export function CountryTable({ list, regionName }: { list: Country[] | undefined
           </select>
         </label>
       </div>
-      {list ? (
+      {error ? (
+        <ErrorState error={error} onRetry={onRetry} />
+      ) : list ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] border-separate border-spacing-x-0 border-spacing-y-1.5 text-sm">
             <thead>

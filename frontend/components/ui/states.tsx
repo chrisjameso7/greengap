@@ -53,6 +53,11 @@ export function Async<T>({
   return <>{children(state.data)}</>;
 }
 
+/** Short notice for a section whose data failed (the retry lives in a nearby ErrorState). */
+export function Unavailable({ className }: { className?: string }) {
+  return <p className={cn("m-0 text-[13px] text-fg-soft", className)}>Data unavailable right now.</p>;
+}
+
 /** "Illustrative data" chip — only rendered while mock data is on. */
 export function IllustrativeBadge({ className }: { className?: string }) {
   if (!isMock) return null;

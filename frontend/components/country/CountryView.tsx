@@ -58,7 +58,7 @@ export function CountryView({ iso3 }: { iso3: string }) {
 
   return (
     <>
-      <CountryHero detail={d} countries={countries.data} world={world.data} />
+      <CountryHero detail={d} countries={countries.data} world={world.data} failed={Boolean(countries.error ?? world.error)} />
       <ScoreTiles d={d} ranks={ranks} />
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(400px,100%),1fr))] gap-[18px]">
