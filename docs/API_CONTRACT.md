@@ -1,0 +1,73 @@
+# GreenGap API contract
+
+Base URL for local development is `http://localhost:8000`. All five successful responses use HTTP 200 and JSON. Send `Content-Type: application/json` for scoring. Browser clients may use any origin.
+
+## GET /api/health
+
+```json
+{"status":"ok","model_loaded":false}
+```
+
+`model_loaded` becomes true when a compatible artifact loads successfully.
+
+## GET /api/countries
+
+Returns an array of country summaries, one per economy in the current dataset.
+
+```json
+[{"iso3":"NGA","name":"Nigeria","region":"Sub-Saharan Africa","access_score":44.2,"green_score":68.5,"quadrant":"Green Gap","unbanked_adults":58400000}]
+```
+
+Scores are numbers from 0 to 100. `unbanked_adults` is a nonnegative integer. Quadrants are `Green Gap`, `Green Leaders`, `Access First` and `Emerging Base`.
+
+## GET /api/countries/{iso3}
+
+Returns a summary object with these additional fields. Codes are case-insensitive. An unknown code returns HTTP 404 with `{"detail":"Country not found"}`.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `indicators` | Object of numbers | Eight raw values plus eight corresponding `_normalized` values |
+| `predicted_access` | Number, 0–100 | Country model aggregation when supplied, demo estimate in the fixture |
+| `actual_access` | Number, 0–100 | Findex account ownership or demo equivalent |
+| `unlock_insight` | String | Actionable country takeaway |
+
+Raw keys are `account_ownership_pct`, `mobile_money_pct`, `branches_per_100k`, `mobile_agents_per_100k`, `sme_loan_access_pct`, `firms_energy_mgmt_pct`, `renewable_energy_pct` and `co2_per_gdp`. All normalized counterparts are on a 0–100 scale. A higher `co2_per_gdp_normalized` means lower raw intensity. Rebuilt datasets use observed access as a placeholder when an aggregate has yet to be supplied.
+
+## POST /api/score
+
+```json
+{"economy":"NGA","age":30,"gender":"female","education":"secondary","income_quintile":2,"employed":true,"urban":false,"has_mobile":true,"has_internet":false}
+```
+
+All fields are required. `economy` is an uppercase ISO3 from metadata. `age` is an integer from 15 through 120. Income quintile is an integer from 1 through 5, with 1 representing the lowest. Use the gender and education values from metadata and JSON booleans for the four flags.
+
+```json
+{"probability":0.22,"band":"low","top_factors":[{"feature":"has_internet","effect":-0.14},{"feature":"urban","effect":-0.09},{"feature":"income_quintile","effect":-0.07},{"feature":"has_mobile","effect":0.08}]}
+```
+
+Probabilities and effects are rounded to four decimal places. Bands are low below 0.35, medium from 0.35 up to 0.70 and high from 0.70. The four largest absolute effects are returned from most negative to most positive and are expressed in probability units. Invalid payloads return FastAPI’s HTTP 422 validation response. Unknown economies return HTTP 422 with `{"detail":"Unknown economy"}`. A model inference failure returns HTTP 503 with `{"detail":"Scoring is temporarily unavailable"}`.
+
+## GET /api/meta
+
+```json
+{
+  "features": {
+    "economies": ["NGA"],
+    "education": ["primary_or_less", "secondary", "tertiary"],
+    "gender": ["female", "male"],
+    "income_quintile": [1, 2, 3, 4, 5]
+  },
+  "model_metrics": {
+    "model_type": "LightGBM (Baseline: Logistic Regression)",
+    "auc": 0.84,
+    "f1": 0.79,
+    "is_mock": true
+  },
+  "index_weights": {
+    "access": {"findex_account_ownership": 0.45, "imf_branches_and_agents": 0.3, "sme_credit_access": 0.25},
+    "green_readiness": {"firms_energy_management": 0.4, "renewable_energy_share": 0.35, "co2_intensity_inverted": 0.25}
+  }
+}
+```
+
+The example shows one economy for brevity. The API returns all supported ISO3 codes. Metrics describe a trained model only when its artifact supplies measured metrics and `is_mock` is false.

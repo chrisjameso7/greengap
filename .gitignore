@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.ipynb_checkpoints/
+/data/raw/*
+!/data/raw/.gitkeep
+!/data/raw/DATA_SOURCES.md
+/api/artifacts/*.joblib
