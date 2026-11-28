@@ -49,6 +49,8 @@ const FEATURE_LABELS: Record<string, string> = {
   has_internet: "Internet use",
   urban: "Urban",
   rural: "Rural",
+  gender: "Gender",
+  economy: "Economy",
   female: "Female",
   male: "Male",
   education: "Education",
@@ -61,7 +63,6 @@ const FEATURE_LABELS: Record<string, string> = {
 export function featureLabel(feature: string): string {
   const known = FEATURE_LABELS[feature];
   if (known) return known;
-  if (!feature.includes("_")) return feature;
   const t = feature.replace(/_/g, " ");
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
