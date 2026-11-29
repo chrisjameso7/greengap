@@ -45,7 +45,7 @@ All fields are required. `economy` is an uppercase ISO3 from metadata. `age` is 
 {"probability":0.22,"band":"low","top_factors":[{"feature":"has_internet","effect":-0.14},{"feature":"urban","effect":-0.09},{"feature":"income_quintile","effect":-0.07},{"feature":"has_mobile","effect":0.08}]}
 ```
 
-Probabilities and effects are rounded to four decimal places. Bands are low below 0.35, medium from 0.35 up to 0.70 and high from 0.70. The four largest absolute effects are returned from most negative to most positive and are expressed in probability units. Invalid payloads return FastAPI’s HTTP 422 validation response. Unknown economies return HTTP 422 with `{"detail":"Unknown economy"}`. A model inference failure returns HTTP 503 with `{"detail":"Scoring is temporarily unavailable"}`.
+Probabilities and effects are rounded to four decimal places. Bands are low below 0.35, medium from 0.35 up to 0.70 and high from 0.70. The four largest absolute effects are returned from most negative to most positive and are expressed in probability units. Invalid payloads return FastAPI’s HTTP 422 validation response. Unknown economies return HTTP 422 with `{"detail":"Unknown economy"}`. An economy in the dataset that the loaded model was not trained on returns HTTP 422 with `{"detail":"Scoring is not available for this economy"}`. A model inference failure returns HTTP 503 with `{"detail":"Scoring is temporarily unavailable"}`.
 
 ## GET /api/meta
 
@@ -72,7 +72,7 @@ Probabilities and effects are rounded to four decimal places. Bands are low belo
 }
 ```
 
-The example shows one economy for brevity. The API returns all supported ISO3 codes. Metrics describe a trained model only when its artifact supplies measured metrics and `is_mock` is false.
+The example shows one economy for brevity. `features.economies` lists the economies that can be scored: every dataset economy with the heuristic, and only those the trained model knows when a model is loaded (Rwanda is not in the Findex 2025 sample, for example). Country endpoints still serve every dataset economy. Metrics describe a trained model only when its artifact supplies measured metrics and `is_mock` is false.
 
 ## Frontend integration fields
 

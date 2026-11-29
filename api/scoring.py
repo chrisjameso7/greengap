@@ -53,12 +53,29 @@ class Scorer:
                 metrics = DEMO_METRICS
             self.positive_index = list(model.classes_).index(1)
             self._predict([reference.model_dump()], model)
-        except Exception:
-            logger.exception("Could not load GreenGap model. Using the heuristic.")
-            return
+        except Exception as exc:
+            # Fail loudly: an artifact that is present but unusable must not silently
+            # fall back to the heuristic (that is how a malformed wrapper slipped through).
+            raise RuntimeError(f"Found {path} but could not load it as a GreenGap model") from exc
         self.reference = reference.model_dump()
         self.metrics = metrics
         self.model = model
+
+    def known_economies(self) -> set[str] | None:
+        """ISO3 codes the loaded model was trained on, when its pipeline exposes them
+        (a fitted encoder with categories_ on the 'economy' column). None = no restriction."""
+        if self.model is None:
+            return None
+        steps = getattr(self.model, "steps", [(None, self.model)])
+        for _, step in steps:
+            for _, transformer, columns in getattr(step, "transformers_", []):
+                if isinstance(columns, str) or "economy" not in list(columns):
+                    continue
+                for _, part in getattr(transformer, "steps", [(None, transformer)]):
+                    categories = getattr(part, "categories_", None)
+                    if categories is not None:
+                        return {str(code) for code in categories[list(columns).index("economy")]}
+        return None
 
     def _predict(self, rows: list[dict], model: Any) -> list[float]:
         import pandas as pd

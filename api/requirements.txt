@@ -1,9 +1,10 @@
 fastapi>=0.115,<1
 uvicorn[standard]>=0.34,<1
 pydantic>=2.10,<3
-pandas>=2.2,<4
-numpy>=1.26,<3
-scikit-learn>=1.5,<2
-lightgbm>=4.5,<5
-shap>=0.46,<1
-joblib>=1.4,<2
+# Pinned to the versions model.joblib was trained and saved with (see docs/ml_handoff.md).
+# A joblib file is a pickle: it only loads reliably on these exact versions.
+pandas==3.1.1
+numpy==2.5.5
+scikit-learn==1.9.1
+lightgbm==4.7.0
+joblib==1.6.0

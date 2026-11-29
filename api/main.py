@@ -44,6 +44,9 @@ async def lifespan(app: FastAPI):
     app.state.countries = countries
     app.state.dataset = dataset
     app.state.scorer = Scorer()
+    known = app.state.scorer.known_economies()
+    # Economies the model can score: all of them for the heuristic, else those it was trained on.
+    app.state.scorable = sorted(countries if known is None else set(countries) & known)
     yield
 
 
@@ -76,6 +79,8 @@ def score(profile: ScoreRequest, request: Request):
     result = request.app.state.countries.get(profile.economy)
     if result is None:
         raise HTTPException(422, "Unknown economy")
+    if profile.economy not in request.app.state.scorable:
+        raise HTTPException(422, "Scoring is not available for this economy")
     try:
         return request.app.state.scorer.score(profile, result.access_score)
     except Exception as exc:
@@ -87,7 +92,7 @@ def score(profile: ScoreRequest, request: Request):
 def meta(request: Request):
     return {
         "features": {
-            "economies": sorted(request.app.state.countries),
+            "economies": request.app.state.scorable,
             "education": ["primary_or_less", "secondary", "tertiary"],
             "gender": ["female", "male"],
             "income_quintile": [1, 2, 3, 4, 5],
