@@ -1,24 +1,27 @@
 /**
- * GreenGap API contract.
+ * Types the UI works with. They follow the FastAPI backend's contract
+ * (docs/API_CONTRACT.md on the greengap-backend branch); lib/api.ts adapts the raw
+ * responses into these shapes, so pages never deal with wire formats.
  *
  *   GET  /api/countries          -> Country[]
  *   GET  /api/countries/{iso3}   -> CountryDetail
- *   POST /api/score              -> ScoreResponse   (body: ScoreRequest)
+ *   POST /api/score              -> ScoreResponse   (body: ScoreRequest, sent as-is)
  *   GET  /api/meta               -> Meta
+ *   GET  /api/health             -> Health
  *
- * Units
+ * Units inside the UI
  *   - access_score, green_score: index 0–100.
  *   - Shares and probabilities (actual_access, predicted_access, exclusion values,
- *     account_ownership, borrowed_formal, probability): 0–1. The client also accepts
- *     0–100 and converts it (see lib/api.ts), but 0–1 is the contract.
- *   - Driver / factor `effect`: change in probability on the same 0–1 scale
- *     (0.12 = +12 percentage points). The UI shows it as "pts".
+ *     account_ownership, borrowed_formal, probability): 0–1. The backend sends access
+ *     percentages as 0–100; lib/api.ts converts them.
+ *   - Driver / factor `effect`: change in probability, 0–1 scale (0.12 = +12 pts).
  *   - unbanked_adults: absolute number of adults (15+) without an account.
  *
- * Fields marked "optional extension" are not in the core contract. The UI uses them
- * when present and degrades gracefully (hides or shows "—") when they are missing.
+ * Fields marked "optional" are not served by the backend today (or only by the mocks).
+ * The UI uses them when present and hides the related panel when they are missing.
  */
 
+/** Internal segment codes. The backend's labels map onto these in lib/api.ts. */
 export type Quadrant = "green_gap" | "leaders" | "access_led" | "lagging";
 
 export interface Country {
@@ -27,22 +30,21 @@ export interface Country {
   region: string;
   access_score: number;
   green_score: number;
-  /** May be omitted by the API; the client derives it (split at 50). */
   quadrant: Quadrant;
   unbanked_adults: number;
-  /** Optional extension: World Bank income group, e.g. "Lower-middle income". */
+  /** Optional: World Bank income group, e.g. "Lower-middle income". */
   income_group?: string;
-  /** Optional extension: share of adults with an account (0–1). */
+  /** Optional: share of adults with an account (0–1). On details it comes from the indicators. */
   account_ownership?: number;
-  /** Optional extension: share of adults who borrowed from a formal lender (0–1). */
+  /** Optional: share of adults who borrowed from a formal lender (0–1). */
   borrowed_formal?: number;
 }
 
 export interface Indicator {
   name: string;
-  /** Display value as published, e.g. "45%", 612 or "0.18". */
+  /** Display value, e.g. "45%", 612 or "0.18". */
   value: number | string;
-  /** Position between the sample low and high, 0–100. */
+  /** Position between the sample low and high, 0–100 (higher is better). */
   pct: number;
   source: string;
 }
@@ -68,10 +70,15 @@ export interface CountryDetail extends Country {
   indicators: { access: Indicator[]; green: Indicator[] };
   predicted_access: number;
   actual_access: number;
+  /** Optional: country-level SHAP drivers. Empty when the API has none. */
   drivers: Driver[];
+  /** Optional: account ownership by group. Empty arrays when the API has none. */
   exclusion: Record<ExclusionSplit, ExclusionGroup[]>;
+  /** Comparison countries. Derived on the client when the API sends none. */
   peers: Country[];
-  /** Optional extension: narrative for the "Where capital should go" panel. */
+  /** Backend's actionable country takeaway. */
+  unlock_insight?: string;
+  /** Optional: richer "Where capital should go" content (mocks only today). */
   opportunity?: {
     summary: string;
     green_ready_unbanked?: number;
@@ -80,19 +87,19 @@ export interface CountryDetail extends Country {
 }
 
 export type Gender = "female" | "male";
-export type Education = "primary" | "secondary" | "tertiary";
-export type Employment = "self_employed" | "employed" | "not_working";
+export type Education = "primary_or_less" | "secondary" | "tertiary";
 
+/** Body of POST /api/score. The backend forbids extra fields. */
 export interface ScoreRequest {
-  /** ISO3 code of the economy. */
+  /** Uppercase ISO3 code from meta.features.economies. */
   economy: string;
-  /** Age in years. */
+  /** Age in years, 15–120. */
   age: number;
   gender: Gender;
   education: Education;
   /** Within-economy income quintile, 1 (poorest) – 5 (richest). */
   income_quintile: 1 | 2 | 3 | 4 | 5;
-  employed: Employment;
+  employed: boolean;
   urban: boolean;
   has_mobile: boolean;
   has_internet: boolean;
@@ -103,21 +110,36 @@ export type Band = "low" | "medium" | "high";
 export interface ScoreResponse {
   probability: number;
   band: Band;
+  /** Feature codes (keys of ScoreRequest) with signed effects in probability units. */
   top_factors: Driver[];
 }
 
 export interface Meta {
-  features: string[];
-  model_metrics: { auc: number; f1: number };
-  /** Weight of each indicator inside the two indices, e.g. { access: { "Account ownership": 0.25, … } }. */
-  index_weights: { access: Record<string, number>; green: Record<string, number> };
-  /** Optional extension: e.g. "LightGBM". */
-  model_name?: string;
-  /** Optional extension: number of adults in the held-out test set. */
+  features: {
+    economies: string[];
+    education: Education[];
+    gender: Gender[];
+    income_quintile: number[];
+  };
+  model_metrics: {
+    model_type: string;
+    auc: number;
+    f1: number;
+    /** True while the metrics are placeholders (no trained model artifact loaded). */
+    is_mock: boolean;
+  };
+  /** Weight of each component inside the two indices, keyed by component code. */
+  index_weights: { access: Record<string, number>; green_readiness: Record<string, number> };
+  /** Optional: size of the held-out test set (adults). */
   test_n?: number;
-  /** Optional extension: headline figures for the Overview that need time series or pooled models. */
+  /** Optional: headline figures for the Overview (mocks only today). */
   summary?: {
     account_ownership_change?: { pts: number; since: number };
     biggest_lever?: { title: string; note: string };
   };
+}
+
+export interface Health {
+  status: "ok";
+  model_loaded: boolean;
 }

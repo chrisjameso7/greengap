@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { QuadrantChart } from "@/components/charts/QuadrantChart";
 import { Loading, Skeleton, Unavailable } from "@/components/ui/states";
-import { getCountries, getMeta, getWorld } from "@/lib/api";
+import { getCountries, getMeta, getWorld, quadrantSplit } from "@/lib/api";
 import { REGIONS, inRegion, type RegionKey } from "@/lib/segments";
 import { useAsync } from "@/lib/useAsync";
 import { CountryTable } from "./CountryTable";
@@ -22,6 +22,7 @@ export function OverviewView() {
   const region = REGIONS.find((r) => r.key === regionKey) ?? REGIONS[0]!;
   const list = countries.data?.filter((c) => inRegion(c.region, region.key));
   const failed = Boolean(countries.error);
+  const split = quadrantSplit(countries.data ?? []);
   const hoverIso = countries.data?.some((c) => c.iso3 === hover) ? hover : (countries.data?.[0]?.iso3 ?? hover);
 
   return (
@@ -41,11 +42,14 @@ export function OverviewView() {
       <section aria-label="Segments" className="flex flex-wrap gap-[18px]">
         <div className="card min-w-0 flex-[999_1_640px] p-[26px]">
           <h2 className="h2">Access vs green readiness</h2>
-          <p className="sub mb-[18px]">Bubble size = unbanked adults · split at 50</p>
+          <p className="sub mb-[18px]">
+            Bubble size = unbanked adults · {split.label}
+            {split.label !== "split at 50" && ` (${split.access.toFixed(1)} / ${split.green.toFixed(1)})`}
+          </p>
           {failed ? (
             <Unavailable />
           ) : list ? (
-            <QuadrantChart list={list} />
+            <QuadrantChart list={list} split={split} />
           ) : (
             <Loading label="Loading chart">
               <Skeleton className="h-[400px]" />

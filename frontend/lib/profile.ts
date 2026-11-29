@@ -2,7 +2,10 @@
  * Options for the "Score a profile" form and their mapping to the POST /api/score body.
  * Shared by the form (components/score) and the mock scorer (lib/mocks/score.ts).
  */
-import type { Education, Employment, Gender, ScoreRequest } from "./types";
+import type { Education, Gender, ScoreRequest } from "./types";
+
+/** Work status in the form. The API only takes `employed: boolean`; self-employed counts as employed. */
+export type Employment = "self_employed" | "employed" | "not_working";
 
 export const AGE_GROUPS = [
   { label: "15–24", age: 20 },
@@ -25,7 +28,7 @@ export const GENDERS: { value: Gender; label: string }[] = [
 ];
 
 export const EDUCATION: { value: Education; label: string }[] = [
-  { value: "primary", label: "Primary or less" },
+  { value: "primary_or_less", label: "Primary or less" },
   { value: "secondary", label: "Secondary" },
   { value: "tertiary", label: "Tertiary" },
 ];
@@ -72,6 +75,32 @@ export const EXAMPLE_PROFILE: ProfileForm = {
   internet: false,
 };
 
+/** Human label for a score factor, phrased from the profile's own answer (e.g. urban=false → "Rural"). */
+export function factorLabel(feature: string, req: ScoreRequest, economyName?: string): string {
+  switch (feature) {
+    case "economy":
+      return economyName ? `Living in ${economyName}` : "Country";
+    case "age":
+      return `Age ${ageGroupOf(req.age)}`;
+    case "gender":
+      return req.gender === "female" ? "Female" : "Male";
+    case "education":
+      return EDUCATION.find((e) => e.value === req.education)?.label ?? "Education";
+    case "income_quintile":
+      return incomeGroupOf(req.income_quintile);
+    case "employed":
+      return req.employed ? "Employed" : "Not working";
+    case "urban":
+      return req.urban ? "Urban" : "Rural";
+    case "has_mobile":
+      return req.has_mobile ? "Mobile phone" : "No mobile phone";
+    case "has_internet":
+      return req.has_internet ? "Internet use" : "No internet use";
+    default:
+      return feature.charAt(0).toUpperCase() + feature.slice(1).replace(/_/g, " ");
+  }
+}
+
 export function toScoreRequest(f: ProfileForm): ScoreRequest {
   const age = AGE_GROUPS.find((g) => g.label === f.age)?.age ?? 30;
   const q = INCOME_GROUPS.find((g) => g.label === f.income)?.quintile ?? 2;
@@ -81,7 +110,7 @@ export function toScoreRequest(f: ProfileForm): ScoreRequest {
     gender: f.gender,
     education: f.education,
     income_quintile: q as ScoreRequest["income_quintile"],
-    employed: f.work,
+    employed: f.work !== "not_working",
     urban: f.urban,
     has_mobile: f.phone,
     has_internet: f.internet,

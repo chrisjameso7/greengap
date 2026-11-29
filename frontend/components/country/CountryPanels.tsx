@@ -4,11 +4,11 @@ import { useState } from "react";
 import { DivergingBars } from "@/components/charts/DivergingBars";
 import { RingGauge } from "@/components/charts/RingGauge";
 import { LegendSwatch } from "@/components/ui/SegmentChip";
-import { isMock } from "@/lib/api";
 import { featureLabel, fmtPct, fmtPeople, fmtSigned, median, ordinal } from "@/lib/format";
 import { SEGMENTS } from "@/lib/segments";
 import { colors } from "@/lib/tokens";
 import type { Country, CountryDetail, ExclusionSplit, Indicator } from "@/lib/types";
+import { useIllustrative } from "@/lib/useIllustrative";
 import type { Ranks } from "./CountryHero";
 
 /* ---------- score tiles ---------- */
@@ -160,7 +160,9 @@ const SPLITS: { key: ExclusionSplit; label: string }[] = [
 ];
 
 export function ExclusionPanel({ d }: { d: CountryDetail }) {
-  const [split, setSplit] = useState<ExclusionSplit>("gender");
+  const available = SPLITS.filter((s) => (d.exclusion[s.key]?.length ?? 0) >= 2);
+  const [chosen, setSplit] = useState<ExclusionSplit>(available[0]?.key ?? "gender");
+  const split = available.some((s) => s.key === chosen) ? chosen : (available[0]?.key ?? chosen);
   const groups = d.exclusion[split] ?? [];
   const [a, b] = groups;
   const gapPts = a && b ? Math.round((a.value - b.value) * 100) : undefined;
@@ -171,7 +173,7 @@ export function ExclusionPanel({ d }: { d: CountryDetail }) {
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <h2 className="h2">Who is left out</h2>
         <div role="group" aria-label="Split by" className="pill-group">
-          {SPLITS.map((s) => (
+          {available.map((s) => (
             <button key={s.key} type="button" className="pill-btn" aria-pressed={s.key === split} onClick={() => setSplit(s.key)}>
               {s.label}
             </button>
@@ -238,21 +240,23 @@ export function OpportunityPanel({ d }: { d: CountryDetail }) {
           </div>
         )}
       </div>
-      <ol className="relative m-0 mt-6 grid list-none grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3.5 p-0">
-        {o.products.slice(0, 3).map((p, i) => (
-          <li key={p.name} className="rounded-[22px] bg-mint-ink p-5 text-fg">
-            <div
-              aria-hidden="true"
-              className="num flex h-10 w-10 items-center justify-center rounded-xl font-bold"
-              style={{ background: PRODUCT_TILE[i]?.bg, color: PRODUCT_TILE[i]?.fg }}
-            >
-              0{i + 1}
-            </div>
-            <div className="mt-3.5 text-base font-semibold">{p.name}</div>
-            <div className="mt-1.5 text-[13px] leading-normal text-fg-lead">{p.description}</div>
-          </li>
-        ))}
-      </ol>
+      {o.products.length > 0 && (
+        <ol className="relative m-0 mt-6 grid list-none grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3.5 p-0">
+          {o.products.slice(0, 3).map((p, i) => (
+            <li key={p.name} className="rounded-[22px] bg-mint-ink p-5 text-fg">
+              <div
+                aria-hidden="true"
+                className="num flex h-10 w-10 items-center justify-center rounded-xl font-bold"
+                style={{ background: PRODUCT_TILE[i]?.bg, color: PRODUCT_TILE[i]?.fg }}
+              >
+                0{i + 1}
+              </div>
+              <div className="mt-3.5 text-base font-semibold">{p.name}</div>
+              <div className="mt-1.5 text-[13px] leading-normal text-fg-lead">{p.description}</div>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }
@@ -279,6 +283,11 @@ export function PeerTable({ d, countries }: { d: CountryDetail; countries: Count
         }
       : undefined;
   const num = (v: number | undefined) => (v === undefined ? "—" : String(Math.round(v)));
+  const illustrative = useIllustrative();
+  // Hide columns no comparison row has data for (the API's list endpoint carries neither today).
+  const others = rows.filter((r) => !r.self).map((r) => r.c);
+  const showAcct = others.some((c) => c.account_ownership !== undefined) || medianRow?.acct !== undefined;
+  const showBorrow = [d as Country, ...others].some((c) => c.borrowed_formal !== undefined);
 
   return (
     <section aria-label="Peer comparison" className="card p-[26px]">
@@ -290,8 +299,8 @@ export function PeerTable({ d, countries }: { d: CountryDetail; countries: Count
               <th scope="col" className="px-3.5 py-1.5 font-medium">Country</th>
               <th scope="col" className="px-3.5 py-1.5 text-right font-medium">Access</th>
               <th scope="col" className="px-3.5 py-1.5 text-right font-medium">Green</th>
-              <th scope="col" className="px-3.5 py-1.5 text-right font-medium">Account owners</th>
-              <th scope="col" className="px-3.5 py-1.5 text-right font-medium">Borrowed formally</th>
+              {showAcct && <th scope="col" className="px-3.5 py-1.5 text-right font-medium">Account owners</th>}
+              {showBorrow && <th scope="col" className="px-3.5 py-1.5 text-right font-medium">Borrowed formally</th>}
               <th scope="col" className="px-3.5 py-1.5 font-medium">Segment</th>
             </tr>
           </thead>
@@ -306,8 +315,8 @@ export function PeerTable({ d, countries }: { d: CountryDetail; countries: Count
                   </th>
                   <td className={`${cell} num text-right font-semibold`} style={s}>{num(c.access_score)}</td>
                   <td className={`${cell} num text-right font-semibold`} style={s}>{num(c.green_score)}</td>
-                  <td className={`${cell} num text-right font-semibold`} style={s}>{fmtPct(c.account_ownership)}</td>
-                  <td className={`${cell} num text-right font-semibold`} style={s}>{fmtPct(c.borrowed_formal)}</td>
+                  {showAcct && <td className={`${cell} num text-right font-semibold`} style={s}>{fmtPct(c.account_ownership)}</td>}
+                  {showBorrow && <td className={`${cell} num text-right font-semibold`} style={s}>{fmtPct(c.borrowed_formal)}</td>}
                   <td className={`${cell} rounded-r-row font-semibold`} style={{ ...s, color: SEGMENTS[c.quadrant].chipFg }}>
                     {SEGMENTS[c.quadrant].label}
                   </td>
@@ -319,15 +328,15 @@ export function PeerTable({ d, countries }: { d: CountryDetail; countries: Count
                 <th scope="row" className={`${cell} rounded-l-row bg-[#0A1612] text-left font-semibold`}>{medianRow.name}</th>
                 <td className={`${cell} num bg-[#0A1612] text-right font-semibold`}>{num(medianRow.access)}</td>
                 <td className={`${cell} num bg-[#0A1612] text-right font-semibold`}>{num(medianRow.green)}</td>
-                <td className={`${cell} num bg-[#0A1612] text-right font-semibold`}>{fmtPct(medianRow.acct)}</td>
-                <td className={`${cell} num bg-[#0A1612] text-right font-semibold`}>{fmtPct(medianRow.borrow)}</td>
+                {showAcct && <td className={`${cell} num bg-[#0A1612] text-right font-semibold`}>{fmtPct(medianRow.acct)}</td>}
+                {showBorrow && <td className={`${cell} num bg-[#0A1612] text-right font-semibold`}>{fmtPct(medianRow.borrow)}</td>}
                 <td className={`${cell} rounded-r-row bg-[#0A1612] font-semibold text-fg-muted`}>—</td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
-      {isMock && <p className="mb-0 mt-2.5 text-xs text-fg-faint">Illustrative data — replaced by model output.</p>}
+      {illustrative && <p className="mb-0 mt-2.5 text-xs text-fg-faint">Illustrative data — replaced by model output.</p>}
     </section>
   );
 }

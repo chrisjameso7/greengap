@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isMock } from "@/lib/api";
+import { getMeta, isMock } from "@/lib/api";
+import { useAsync } from "@/lib/useAsync";
 import { cn } from "@/lib/cn";
 
 const LINKS = [
@@ -27,20 +28,33 @@ export function Logo() {
   );
 }
 
+/** Model status on the Score page: mock scorer, the backend's demo heuristic, or a trained model. */
+function ModelStatus() {
+  const meta = useAsync("meta", getMeta);
+  const status = isMock
+    ? { text: "Illustrative model", live: false }
+    : meta.data
+      ? meta.data.model_metrics.is_mock
+        ? { text: "Demo model", live: false }
+        : { text: "Model live", live: true }
+      : meta.error
+        ? { text: "Model offline", live: false }
+        : { text: "Checking model…", live: false };
+  return (
+    <span
+      className={cn(
+        "ml-1.5 rounded-pill px-4 py-[11px] text-xs font-semibold",
+        status.live ? "bg-mint-wash text-mint" : "bg-amber-wash text-amber-light",
+      )}
+    >
+      <span aria-hidden="true">● </span>
+      {status.text}
+    </span>
+  );
+}
+
 function NavCta({ pathname }: { pathname: string }) {
-  if (pathname.startsWith("/score")) {
-    return (
-      <span
-        className={cn(
-          "ml-1.5 rounded-pill px-4 py-[11px] text-xs font-semibold",
-          isMock ? "bg-amber-wash text-amber-light" : "bg-mint-wash text-mint",
-        )}
-      >
-        <span aria-hidden="true">● </span>
-        {isMock ? "Illustrative model" : "Model live"}
-      </span>
-    );
-  }
+  if (pathname.startsWith("/score")) return <ModelStatus />;
   const label = pathname.startsWith("/countries") ? "Download brief" : "Export report";
   return (
     <button type="button" onClick={() => window.print()} className="btn-mint ml-1.5">

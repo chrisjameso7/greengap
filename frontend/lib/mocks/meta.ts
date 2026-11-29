@@ -1,37 +1,30 @@
 /**
- * ILLUSTRATIVE MOCK DATA — model metrics as shown in the approved design
- * (Main.dc.html). Index weights are equal placeholders until the backend
- * publishes the real ones via GET /api/meta.
+ * ILLUSTRATIVE MOCK DATA in the backend's GET /api/meta shape. Model metrics are the
+ * ones shown in the approved design (Main.dc.html); index weights mirror the backend
+ * (api/weights.py on the greengap-backend branch).
  */
 import type { Meta } from "../types";
+import { MOCK_COUNTRIES } from "./countries";
 
 export const MOCK_META: Meta = {
-  features: [
-    "economy",
-    "age",
-    "gender",
-    "education",
-    "income_quintile",
-    "employed",
-    "urban",
-    "has_mobile",
-    "has_internet",
-  ],
-  model_metrics: { auc: 0.87, f1: 0.81 },
-  model_name: "LightGBM",
+  features: {
+    economies: MOCK_COUNTRIES.map((c) => c.iso3).sort(),
+    education: ["primary_or_less", "secondary", "tertiary"],
+    gender: ["female", "male"],
+    income_quintile: [1, 2, 3, 4, 5],
+  },
+  model_metrics: { model_type: "LightGBM", auc: 0.87, f1: 0.81, is_mock: true },
   test_n: 29000,
   index_weights: {
     access: {
-      "Account ownership": 0.25,
-      "Borrowed from a formal lender": 0.25,
-      "Mobile money account": 0.25,
-      "Mobile money agents / 100k adults": 0.25,
+      findex_account_ownership: 0.45,
+      imf_branches_and_agents: 0.3,
+      sme_credit_access: 0.25,
     },
-    green: {
-      "Firms with energy-management measures": 0.25,
-      "Firms with environmental targets": 0.25,
-      "Renewable share of energy use": 0.25,
-      "CO2 per $ of GDP": 0.25,
+    green_readiness: {
+      firms_energy_management: 0.4,
+      renewable_energy_share: 0.35,
+      co2_intensity_inverted: 0.25,
     },
   },
   summary: {

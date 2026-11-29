@@ -10,8 +10,12 @@ const BLOCKS = [
   { label: "ACCESS-LED", bg: colors.quad.access, fg: colors.chip.access.fg, radius: "6px 6px 22px 6px", align: "flex items-end justify-end" },
 ];
 
-/** Access (x) vs green readiness (y), split at 50. Bubble area ∝ unbanked adults. */
-export function QuadrantChart({ list }: { list: Country[] }) {
+/**
+ * Access (x) vs green readiness (y). The four blocks meet at `split` (50/50 in the design,
+ * the dataset medians with the live API), so bubbles always sit in their segment's block.
+ * Bubble area ∝ unbanked adults.
+ */
+export function QuadrantChart({ list, split = { access: 50, green: 50 } }: { list: Country[]; split?: { access: number; green: number } }) {
   return (
     <div className="flex gap-2.5">
       <div className="rotate-180 text-center text-xs text-fg-muted [writing-mode:vertical-rl]" aria-hidden="true">
@@ -19,7 +23,14 @@ export function QuadrantChart({ list }: { list: Country[] }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="relative h-[320px] sm:h-[400px]">
-          <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-1.5" aria-hidden="true">
+          <div
+            className="absolute inset-0 grid gap-1.5"
+            aria-hidden="true"
+            style={{
+              gridTemplateColumns: `${split.access}fr ${100 - split.access}fr`,
+              gridTemplateRows: `${100 - split.green}fr ${split.green}fr`,
+            }}
+          >
             {BLOCKS.map((b) => (
               <div
                 key={b.label}

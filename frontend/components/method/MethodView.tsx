@@ -4,31 +4,46 @@ import Link from "next/link";
 import { RingGauge } from "@/components/charts/RingGauge";
 import { Async, IllustrativeBadge, Skeleton } from "@/components/ui/states";
 import { getMeta, isMock } from "@/lib/api";
-import { featureLabel, fmtPeople } from "@/lib/format";
+import { useIllustrative } from "@/lib/useIllustrative";
+import { fmtPeople } from "@/lib/format";
 import { QUADRANTS, SEGMENTS } from "@/lib/segments";
 import { colors } from "@/lib/tokens";
 import type { Meta, Quadrant } from "@/lib/types";
 import { useAsync } from "@/lib/useAsync";
 
 const SOURCES = [
-  { name: "Global Findex", feeds: "Account ownership, formal borrowing, mobile money accounts", score: "Access", color: colors.blue },
-  { name: "IMF Financial Access Survey", feeds: "Access points, e.g. mobile money agents per 100k adults", score: "Access", color: colors.blue },
-  { name: "World Bank Enterprise Surveys", feeds: "Firms with energy-management measures and environmental targets", score: "Green", color: colors.green },
+  { name: "Global Findex", feeds: "Account ownership; mobile money accounts (detail indicator)", score: "Access", color: colors.blue },
+  { name: "IMF Financial Access Survey", feeds: "Bank branches and mobile money agents per 100k adults", score: "Access", color: colors.blue },
+  { name: "World Bank Enterprise Surveys", feeds: "SME loan access; firms with energy-management measures", score: "Access · Green", color: colors.fg.soft },
   { name: "World Bank WDI", feeds: "Renewable share of energy use, CO2 per $ of GDP", score: "Green", color: colors.green },
   { name: "Natural Earth", feeds: "Country boundaries for the maps", score: "Maps", color: colors.fg.muted },
 ];
 
 const QUAD_TEXT: Record<Quadrant, string> = {
-  green_gap: "Green readiness ≥ 50, access < 50. Green-ready but shut out of formal finance — the gap GreenGap is built to find.",
-  leaders: "Both scores ≥ 50. Finance and green practice are already moving together.",
-  access_led: "Access ≥ 50, green readiness < 50. Finance reaches people; firms trail on green practice.",
-  lagging: "Both scores < 50. Basic access and basic green readiness come first.",
+  green_gap: "High green readiness, low access. Green-ready but shut out of formal finance — the gap GreenGap is built to find.",
+  leaders: "Both scores high. Finance and green practice are already moving together.",
+  access_led: "High access, low green readiness. Finance reaches people; firms trail on green practice.",
+  lagging: "Both scores low. Basic access and basic green readiness come first.",
 };
+
+/** Index component codes from GET /api/meta → readable names. */
+const COMPONENT_LABELS: Record<string, string> = {
+  findex_account_ownership: "Findex account ownership",
+  imf_branches_and_agents: "Bank branches and mobile money agents (IMF)",
+  sme_credit_access: "SME loan access",
+  firms_energy_management: "Firms with energy management",
+  renewable_energy_share: "Renewable energy share",
+  co2_intensity_inverted: "CO2 intensity (lower scores higher)",
+};
+const componentLabel = (k: string) => COMPONENT_LABELS[k] ?? k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, " ");
+
+/** The nine inputs of POST /api/score. */
+const MODEL_INPUTS = ["Economy", "Age", "Gender", "Education", "Income quintile", "Employed", "Urban / rural", "Mobile phone", "Internet use"];
 
 const LIMITS = [
   "Survey-based indicators are published with a lag and carry sampling error, so a score describes the latest survey year, not today.",
   "Country scores are averages. They hide large gaps inside a country — by gender, location and income — which the country profile shows separately.",
-  "The split at 50 is a reading convention, not a threshold found in the data. Countries near 50 sit close to two segments.",
+  "“High” and “low” are relative: the live data splits each score at its median across the scored economies, so adding or removing countries can move a country between segments. Countries near the split sit close to two segments.",
   "Green readiness is measured mostly at firm level, while access is measured for adults. The gap compares two populations, not one.",
   "The access model and its SHAP drivers describe associations in survey data. They do not prove that changing one answer causes the change shown.",
   "A profile score is a likelihood of having formal finance today. It is not a credit decision and must not be used as one.",
@@ -50,7 +65,7 @@ function Weights({ title, weights, color }: { title: string; weights: Record<str
           return (
             <li key={name} className="rounded-row bg-surface-2 px-3.5 py-3">
               <div className="flex justify-between gap-3">
-                <span className="font-medium">{name}</span>
+                <span className="font-medium">{componentLabel(name)}</span>
                 <span className="num font-bold">{Math.round(share * 100)}%</span>
               </div>
               <div className="mt-2 h-1.5 rounded-pill bg-track" aria-hidden="true">
@@ -85,12 +100,10 @@ function ModelCard({ meta }: { meta: Meta }) {
         ))}
       </div>
       <dl className="m-0 mt-5 grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-2.5">
-        {meta.model_name && (
-          <div className="rounded-row bg-surface-2 px-4 py-3">
-            <dt className="text-xs text-fg-muted">Model</dt>
-            <dd className="num m-0 text-lg font-bold">{meta.model_name}</dd>
-          </div>
-        )}
+        <div className="rounded-row bg-surface-2 px-4 py-3">
+          <dt className="text-xs text-fg-muted">Model</dt>
+          <dd className="num m-0 text-lg font-bold">{meta.model_metrics.model_type}</dd>
+        </div>
         {meta.test_n !== undefined && (
           <div className="rounded-row bg-surface-2 px-4 py-3">
             <dt className="text-xs text-fg-muted">Held-out test set</dt>
@@ -99,13 +112,18 @@ function ModelCard({ meta }: { meta: Meta }) {
         )}
         <div className="rounded-row bg-surface-2 px-4 py-3">
           <dt className="text-xs text-fg-muted">Inputs</dt>
-          <dd className="num m-0 text-lg font-bold">{meta.features.length} features</dd>
+          <dd className="num m-0 text-lg font-bold">{MODEL_INPUTS.length} answers</dd>
         </div>
       </dl>
+      {meta.model_metrics.is_mock && (
+        <p className="mb-0 mt-3 text-[13px] text-amber-light">
+          Placeholder metrics: no trained model is loaded yet, so scores come from a deterministic baseline.
+        </p>
+      )}
       <div className="mt-4 flex flex-wrap gap-2">
-        {meta.features.map((f) => (
+        {MODEL_INPUTS.map((f) => (
           <span key={f} className="rounded-pill bg-mint-wash px-3 py-1.5 text-xs font-semibold text-fg-bright">
-            {featureLabel(f)}
+            {f}
           </span>
         ))}
       </div>
@@ -115,6 +133,7 @@ function ModelCard({ meta }: { meta: Meta }) {
 
 export function MethodView() {
   const meta = useAsync("meta", getMeta);
+  const illustrative = useIllustrative();
 
   return (
     <>
@@ -142,9 +161,10 @@ export function MethodView() {
             <span className="num rounded-pill bg-chip-access-bg px-3.5 py-1.5 font-bold text-blue">0–100</span>
           </div>
           <p className="mb-0 mt-3 leading-relaxed text-fg-soft">
-            Built from Global Findex account ownership, formal borrowing and mobile money use, plus access points from the IMF
-            Financial Access Survey. Each indicator is placed between the sample’s lowest and highest value, then the indicators
-            are combined with the weights below.
+            Built from Global Findex account ownership, bank branches and mobile money agents from the IMF Financial Access
+            Survey, and SME loan access from the World Bank Enterprise Surveys. Each indicator is placed between the sample’s
+            lowest and highest value (0–100), then combined with the weights below. Mobile money ownership is shown as a detail
+            indicator.
           </p>
         </Card>
         <Card>
@@ -153,9 +173,9 @@ export function MethodView() {
             <span className="num rounded-pill bg-chip-leaders-bg px-3.5 py-1.5 font-bold text-green">0–100</span>
           </div>
           <p className="mb-0 mt-3 leading-relaxed text-fg-soft">
-            How sustainable and resource-efficient businesses are: firms with energy-management measures and environmental targets
-            (World Bank Enterprise Surveys), the renewable share of energy use, and CO2 per dollar of GDP, where lower intensity
-            scores higher.
+            How sustainable and resource-efficient businesses are: firms with energy-management measures (World Bank Enterprise
+            Surveys), the renewable share of energy use, and CO2 per dollar of GDP, where lower intensity scores higher. Each is
+            scaled 0–100 across the sample and weighted as below.
           </p>
         </Card>
       </div>
@@ -163,7 +183,8 @@ export function MethodView() {
       <Card>
         <h2 className="h2">The gap and the four segments</h2>
         <p className="sub mb-5">
-          Gap score = green readiness − access. Plotting one against the other, split at 50, gives four segments.
+          Gap score = green readiness − access. Plotting one against the other and splitting each score into high and low{" "}
+          {isMock ? "(at 50 in this demo)" : "(at its median across the scored economies)"} gives four segments.
         </p>
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3 p-0">
           {QUADRANTS.map((q) => (
@@ -205,7 +226,7 @@ export function MethodView() {
         </Card>
         <Card>
           <h2 className="h2">Index weights</h2>
-          <p className="sub mb-5">How much each indicator counts inside its score{isMock ? " (placeholder weights)" : ""}</p>
+          <p className="sub mb-5">How much each component counts inside its score</p>
           <Async
             state={meta}
             label="Loading index weights"
@@ -216,7 +237,7 @@ export function MethodView() {
             {(m) => (
               <div className="flex flex-col gap-5">
                 <Weights title="Access to formal finance" weights={m.index_weights.access} color={colors.blue} />
-                <Weights title="Green readiness" weights={m.index_weights.green} color={colors.green} />
+                <Weights title="Green readiness" weights={m.index_weights.green_readiness} color={colors.green} />
               </div>
             )}
           </Async>
@@ -256,11 +277,12 @@ export function MethodView() {
           What these scores can’t tell you
         </h2>
         <ol className="relative m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-3 p-0">
-          {isMock && (
+          {illustrative && (
             <li className="rounded-[22px] bg-amber-ink p-5 text-[13px] leading-normal text-fg-lead">
               <span className="block text-base font-semibold text-fg">Illustrative data</span>
-              This build runs on sample data from the design. Figures are placeholders until the trained model and indices are
-              connected.
+              {isMock
+                ? "This build runs on sample data from the design. Figures are placeholders until the API is connected."
+                : "The API currently serves synthetic demo figures and a baseline scorer. Figures are placeholders until real data and the trained model are loaded."}
             </li>
           )}
           {LIMITS.map((l) => (

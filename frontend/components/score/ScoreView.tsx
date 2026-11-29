@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getCountries, getCountry, isMock, scoreProfile } from "@/lib/api";
+import { useIllustrative } from "@/lib/useIllustrative";
 import { matchProducts } from "@/lib/products";
 import { EXAMPLE_PROFILE, toScoreRequest, type ProfileForm } from "@/lib/profile";
 import { useAsync } from "@/lib/useAsync";
@@ -17,6 +18,7 @@ export function ScoreView() {
   const score = useAsync(`score:${JSON.stringify(request)}`, () => scoreProfile(request));
 
   const result = score.data ?? score.latest;
+  const illustrative = useIllustrative();
   const countryName =
     countries.data?.find((c) => c.iso3 === form.economy)?.name ?? country.latest?.name ?? form.economy;
   const average = country.data?.actual_access ?? (country.latest?.iso3 === form.economy ? country.latest.actual_access : undefined);
@@ -44,17 +46,19 @@ export function ScoreView() {
             average={average}
           />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-[18px]">
-            <WhyThisScore result={result} />
+            <WhyThisScore result={result} request={request} countryName={countryName} />
             <ProductCards products={matchProducts(form)} />
           </div>
-          <LeverBanner result={result} iso3={form.economy} countryName={countryName} />
+          <LeverBanner result={result} request={request} countryName={countryName} />
         </section>
       </div>
 
       <p className="m-0 px-2 text-xs text-fg-faint">
         {isMock
           ? "Illustrative scoring in this mockup; the live app calls the trained model. Not a credit decision."
-          : "Scores come from the trained access model. Not a credit decision."}
+          : illustrative
+            ? "Scores come from the API’s baseline scorer until the trained model is loaded. Not a credit decision."
+            : "Scores come from the trained access model. Not a credit decision."}
       </p>
     </>
   );

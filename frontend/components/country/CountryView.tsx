@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ErrorState, Loading, Skeleton } from "@/components/ui/states";
 import { ApiError, getCountries, getCountry, getWorld } from "@/lib/api";
 import { colors } from "@/lib/tokens";
+import { derivePeers } from "@/lib/peers";
 import { useAsync } from "@/lib/useAsync";
 import { CountryHero, computeRanks } from "./CountryHero";
 import { DriversPanel, ExclusionPanel, IndicatorPanel, OpportunityPanel, PeerTable, ScoreTiles } from "./CountryPanels";
@@ -52,8 +53,12 @@ export function CountryView({ iso3 }: { iso3: string }) {
     );
   }
 
-  const d = detail.data;
-  if (!d) return <CountrySkeleton />;
+  const raw = detail.data;
+  if (!raw) return <CountrySkeleton />;
+  // The API may send no peers: pick comparison countries from the list instead.
+  const d = raw.peers.length === 0 && countries.data ? { ...raw, peers: derivePeers(raw, countries.data) } : raw;
+  const hasDrivers = d.drivers.length > 0;
+  const hasExclusion = Object.values(d.exclusion).some((g) => g.length >= 2);
   const ranks = countries.data ? computeRanks(d, countries.data) : undefined;
 
   return (
@@ -80,10 +85,12 @@ export function CountryView({ iso3 }: { iso3: string }) {
         />
       </div>
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(400px,100%),1fr))] gap-[18px]">
-        <DriversPanel d={d} />
-        <ExclusionPanel d={d} />
-      </div>
+      {(hasDrivers || hasExclusion) && (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(400px,100%),1fr))] gap-[18px]">
+          {hasDrivers && <DriversPanel d={d} />}
+          {hasExclusion && <ExclusionPanel d={d} />}
+        </div>
+      )}
 
       <OpportunityPanel d={d} />
       <PeerTable d={d} countries={countries.data} />

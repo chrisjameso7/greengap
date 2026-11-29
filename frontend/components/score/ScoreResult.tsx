@@ -2,10 +2,11 @@ import Link from "next/link";
 import { DivergingBars } from "@/components/charts/DivergingBars";
 import { RingGauge } from "@/components/charts/RingGauge";
 import { ErrorState, Loading, Skeleton } from "@/components/ui/states";
-import { featureLabel, fmtPts, fmtSigned } from "@/lib/format";
+import { fmtPts, fmtSigned } from "@/lib/format";
+import { factorLabel } from "@/lib/profile";
 import type { ProductMatch } from "@/lib/products";
 import { colors } from "@/lib/tokens";
-import type { Band, ScoreResponse } from "@/lib/types";
+import type { Band, ScoreRequest, ScoreResponse } from "@/lib/types";
 
 const BAND: Record<Band, { label: string; color: string; headline: string }> = {
   low: { label: "Low", color: colors.amber.DEFAULT, headline: "Likely shut out of formal finance today." },
@@ -97,16 +98,24 @@ export function ScoreHero({
   );
 }
 
-export function WhyThisScore({ result }: { result: ScoreResponse | undefined }) {
+export function WhyThisScore({
+  result,
+  request,
+  countryName,
+}: {
+  result: ScoreResponse | undefined;
+  request: ScoreRequest;
+  countryName: string;
+}) {
   const items = (result?.top_factors ?? [])
     .slice()
     .sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect))
     .slice(0, 6)
-    .map((f) => ({ label: featureLabel(f.feature), effect: f.effect }));
+    .map((f) => ({ label: factorLabel(f.feature, request, countryName), effect: f.effect }));
   return (
     <div className="card p-[26px]">
       <h2 className="h2">Why this score</h2>
-      <p className="sub mb-4">Effect of each answer vs the country average (pts)</p>
+      <p className="sub mb-4">The answers that move this likelihood most (pts)</p>
       {result ? (
         <DivergingBars items={items} maxPts={26} />
       ) : (
@@ -147,7 +156,16 @@ export function ProductCards({ products }: { products: ProductMatch[] }) {
   );
 }
 
-export function LeverBanner({ result, iso3, countryName }: { result: ScoreResponse | undefined; iso3: string; countryName: string }) {
+export function LeverBanner({
+  result,
+  request,
+  countryName,
+}: {
+  result: ScoreResponse | undefined;
+  request: ScoreRequest;
+  countryName: string;
+}) {
+  const iso3 = request.economy;
   const worst = result?.top_factors.slice().sort((a, b) => a.effect - b.effect)[0];
   return (
     <div className="relative flex flex-wrap items-center justify-between gap-3.5 overflow-hidden rounded-[28px] bg-amber px-[26px] py-[22px] text-amber-ink">
@@ -155,7 +173,7 @@ export function LeverBanner({ result, iso3, countryName }: { result: ScoreRespon
       <div className="relative pl-[70px] text-[15px]">
         <b>Biggest single lever:</b>{" "}
         {worst && worst.effect < 0
-          ? `${featureLabel(worst.feature)} (${fmtPts(worst.effect)} pts) — fixing this moves the score most.`
+          ? `${factorLabel(worst.feature, request, countryName)} (${fmtPts(worst.effect)} pts) — fixing this moves the score most.`
           : worst
             ? "No answer is holding this profile back."
             : "…"}

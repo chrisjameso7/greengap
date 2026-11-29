@@ -39,17 +39,17 @@ Copy `.env.example` to `.env.local` and edit it.
 | **Mock** | `NEXT_PUBLIC_API_URL` is empty, or `NEXT_PUBLIC_USE_MOCKS=true` | `lib/mocks/*` — the sample data from `design-handoff/screens/`, plus generated profiles for every mock country |
 | **Live** | `NEXT_PUBLIC_API_URL` is set and mocks are not forced | The FastAPI backend |
 
-In mock mode the UI shows **"Illustrative data"** badges and footnotes, and the Score page's nav chip reads "Illustrative model". In live mode these disappear and the chip reads "Model live".
+In mock mode the UI shows **"Illustrative data"** badges and footnotes, and the Score page's nav chip reads "Illustrative model". In live mode the badges stay while the backend reports placeholder model metrics (`meta.model_metrics.is_mock`), and the chip reads "Demo model". Once a trained model is loaded, the badges disappear and the chip reads "Model live".
 
 ### Switching to the real API
 
-Set one variable and restart:
+Start the backend from the `greengap-backend` branch (see its README); it serves on `http://localhost:8000`. Then set one variable and restart:
 
 ```bash
 NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
 ```
 
-The backend must allow CORS from the frontend's origin, since requests are made from the browser.
+The backend already allows CORS from any origin.
 
 ## Where the API is wired
 
@@ -65,14 +65,17 @@ Everything goes through **`lib/api.ts`**. Pages never import mocks.
 | `GET /api/countries/{iso3}` | `CountryDetail` |
 | `POST /api/score` | `ScoreResponse` (body: `ScoreRequest`) |
 | `GET /api/meta` | `Meta` |
+| `GET /api/health` | `Health` |
 
-What the client tolerates:
-- **Missing `quadrant`:** computed from the two scores, split at 50.
-- **Shares sent as 0–100 instead of 0–1:** converted.
-- **Missing `band`:** derived from `probability`.
-- **Missing optional extensions:** the UI hides the panel or shows "—". These are `income_group`, `account_ownership`, `borrowed_formal`, `opportunity`, `model_name`, `test_n` and `summary`.
+The adapters in `lib/api.ts` follow the backend's `docs/API_CONTRACT.md`:
+- **Quadrant labels:** `Green Gap`, `Green Leaders`, `Access First` and `Emerging Base` map to the UI's segments. A missing quadrant is computed from the scores.
+- **Quadrant split:** the backend splits at the dataset medians, so the chart's blocks meet there too (`quadrantSplit()`).
+- **Indicators:** the flat `indicators` dict (`account_ownership_pct`, …, `*_normalized`) becomes the two indicator panels.
+- **Units:** access percentages on 0–100 become 0–1 shares.
+- **Insight:** `unlock_insight` fills the "Where capital should go" panel.
+- **Fallbacks:** peers are derived on the client when the API sends none. Panels without data (drivers, exclusion splits) are hidden.
 
-Units the backend should send are documented at the top of `lib/types.ts`. In short: scores are 0–100, and shares, probabilities and driver effects are on a 0–1 scale.
+What the frontend still needs from the API is listed in [`BACKEND_REQUESTS.md`](BACKEND_REQUESTS.md).
 
 ## Project layout
 

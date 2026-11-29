@@ -5,12 +5,18 @@
  *   - NEXT_PUBLIC_API_URL unset, or NEXT_PUBLIC_USE_MOCKS=true  →  lib/mocks
  *   - otherwise                                                →  `${NEXT_PUBLIC_API_URL}/api/...`
  *
- * Every response goes through normalize*() so the UI can rely on the types in
- * lib/types.ts even if the backend omits `quadrant` or sends shares as 0–100.
+ * Every response goes through an adapter below, so pages can rely on lib/types.ts
+ * whatever the wire format. The adapters follow the FastAPI backend
+ * (greengap-backend branch, docs/API_CONTRACT.md):
+ *   - quadrant labels ("Green Gap", "Green Leaders", "Access First", "Emerging Base") → codes
+ *   - flat `indicators` dict ({ account_ownership_pct, …, *_normalized }) → two indicator panels
+ *   - access percentages 0–100 → shares 0–1
+ *   - `unlock_insight` → the "Where capital should go" panel
  */
 import { API_URL, USE_MOCKS } from "./config";
-import { computeQuadrant, isQuadrant } from "./segments";
-import type { Country, CountryDetail, Meta, ScoreRequest, ScoreResponse } from "./types";
+import { median } from "./format";
+import { computeQuadrant } from "./segments";
+import type { Country, CountryDetail, Health, Indicator, Meta, Quadrant, ScoreRequest, ScoreResponse } from "./types";
 import type { World } from "./world";
 
 export class ApiError extends Error {
@@ -27,6 +33,20 @@ export const isMock = USE_MOCKS;
 
 /* ---------- transport ---------- */
 
+function errorMessage(status: number, body: unknown): string {
+  const detail = (body as { detail?: unknown } | null)?.detail;
+  if (typeof detail === "string") return detail;
+  // FastAPI 422: [{ loc: ["body", "education"], msg: "Input should be …" }, …]
+  if (Array.isArray(detail)) {
+    const parts = detail.map((d: { loc?: unknown[]; msg?: string }) => {
+      const field = Array.isArray(d.loc) ? d.loc.filter((x) => x !== "body").join(".") : "";
+      return field ? `${field}: ${d.msg}` : (d.msg ?? "");
+    });
+    return `The API rejected the request (${parts.join("; ")})`;
+  }
+  return `Request failed (${status})`;
+}
+
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
@@ -38,14 +58,13 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError("Could not reach the GreenGap API. Check your connection and try again.");
   }
   if (!res.ok) {
-    let detail = "";
+    let body: unknown = null;
     try {
-      const body = (await res.json()) as { detail?: unknown };
-      if (typeof body.detail === "string") detail = body.detail;
+      body = await res.json();
     } catch {
       /* non-JSON error body */
     }
-    throw new ApiError(detail || `Request failed (${res.status})`, res.status);
+    throw new ApiError(errorMessage(res.status, body), res.status);
   }
   return (await res.json()) as T;
 }
@@ -64,9 +83,9 @@ async function viaMock<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-/* ---------- normalisation ---------- */
+/* ---------- adapters ---------- */
 
-/** Accepts 0–1 (contract) or 0–100 and returns 0–1. */
+/** Accepts 0–1 or 0–100 and returns 0–1. */
 function share(v: unknown): number {
   const n = typeof v === "number" ? v : Number(v);
   if (!Number.isFinite(n)) return NaN;
@@ -74,41 +93,125 @@ function share(v: unknown): number {
 }
 const optShare = (v: unknown) => (v === undefined || v === null ? undefined : share(v));
 
+const QUADRANT_ALIASES: Record<string, Quadrant> = {
+  green_gap: "green_gap",
+  "green gap": "green_gap",
+  leaders: "leaders",
+  "green leaders": "leaders",
+  access_led: "access_led",
+  "access-led": "access_led",
+  "access led": "access_led",
+  "access first": "access_led",
+  lagging: "lagging",
+  "emerging base": "lagging",
+};
+
+function toQuadrant(raw: unknown, access: number, green: number): Quadrant {
+  if (typeof raw === "string") {
+    const q = QUADRANT_ALIASES[raw.trim().toLowerCase()];
+    if (q) return q;
+  }
+  return computeQuadrant(access, green);
+}
+
 type RawCountry = Omit<Country, "quadrant"> & { quadrant?: unknown };
 
 export function normalizeCountry(c: RawCountry): Country {
+  const access = Number(c.access_score);
+  const green = Number(c.green_score);
   return {
     ...c,
-    access_score: Number(c.access_score),
-    green_score: Number(c.green_score),
+    access_score: access,
+    green_score: green,
     unbanked_adults: Number(c.unbanked_adults),
-    quadrant: isQuadrant(c.quadrant) ? c.quadrant : computeQuadrant(Number(c.access_score), Number(c.green_score)),
+    quadrant: toQuadrant(c.quadrant, access, green),
     account_ownership: optShare(c.account_ownership),
     borrowed_formal: optShare(c.borrowed_formal),
   };
 }
 
-type RawDetail = Omit<CountryDetail, "quadrant" | "peers"> & { quadrant?: unknown; peers?: RawCountry[] };
+interface IndicatorDef {
+  key: string;
+  name: string;
+  source: string;
+  format: (v: number) => string | number;
+}
+const pctFmt = (v: number) => `${Math.round(v)}%`;
+const countFmt = (v: number) => Math.round(v);
+
+/** Backend indicator keys → panel rows. `${key}_normalized` gives the bar position. */
+const ACCESS_INDICATORS: IndicatorDef[] = [
+  { key: "account_ownership_pct", name: "Account ownership", source: "Global Findex", format: pctFmt },
+  { key: "mobile_money_pct", name: "Mobile money account", source: "Global Findex", format: pctFmt },
+  { key: "branches_per_100k", name: "Bank branches / 100k adults", source: "IMF Financial Access Survey", format: countFmt },
+  { key: "mobile_agents_per_100k", name: "Mobile money agents / 100k adults", source: "IMF Financial Access Survey", format: countFmt },
+  { key: "sme_loan_access_pct", name: "SMEs with access to a loan", source: "WB Enterprise Surveys", format: pctFmt },
+];
+const GREEN_INDICATORS: IndicatorDef[] = [
+  { key: "firms_energy_mgmt_pct", name: "Firms with energy-management measures", source: "WB Enterprise Surveys", format: pctFmt },
+  { key: "renewable_energy_pct", name: "Renewable share of energy use", source: "World Bank WDI", format: pctFmt },
+  { key: "co2_per_gdp", name: "CO2 per $ of GDP", source: "World Bank WDI", format: (v) => v.toFixed(2) },
+];
+
+function panelFromDict(dict: Record<string, number>, defs: IndicatorDef[]): Indicator[] {
+  return defs.flatMap((d) => {
+    const v = dict[d.key];
+    if (typeof v !== "number" || !Number.isFinite(v)) return [];
+    const norm = dict[`${d.key}_normalized`];
+    return [{ name: d.name, value: d.format(v), pct: typeof norm === "number" ? norm : 50, source: d.source }];
+  });
+}
+
+type RawIndicators = CountryDetail["indicators"] | Record<string, number> | undefined;
+
+function adaptIndicators(raw: RawIndicators): { panels: CountryDetail["indicators"]; account?: number } {
+  if (!raw) return { panels: { access: [], green: [] } };
+  if ("access" in raw && Array.isArray(raw.access)) {
+    const r = raw as CountryDetail["indicators"];
+    return { panels: { access: r.access, green: r.green ?? [] } };
+  }
+  const dict = raw as Record<string, number>;
+  return {
+    panels: { access: panelFromDict(dict, ACCESS_INDICATORS), green: panelFromDict(dict, GREEN_INDICATORS) },
+    account: optShare(dict.account_ownership_pct),
+  };
+}
+
+type RawDetail = Omit<CountryDetail, "quadrant" | "peers" | "indicators" | "drivers" | "exclusion"> & {
+  quadrant?: unknown;
+  peers?: RawCountry[];
+  indicators?: RawIndicators;
+  drivers?: CountryDetail["drivers"];
+  exclusion?: Partial<CountryDetail["exclusion"]>;
+};
 
 function normalizeDetail(d: RawDetail): CountryDetail {
-  const ex = d.exclusion ?? { gender: [], location: [], income: [] };
+  const ex = d.exclusion ?? {};
   const fix = (g: { label: string; value: number }[] = []) => g.map((x) => ({ ...x, value: share(x.value) }));
+  const { panels, account } = adaptIndicators(d.indicators);
+  const base = normalizeCountry(d);
   return {
     ...d,
-    ...normalizeCountry(d),
-    indicators: d.indicators ?? { access: [], green: [] },
+    ...base,
+    account_ownership: base.account_ownership ?? account,
+    indicators: panels,
     predicted_access: share(d.predicted_access),
     actual_access: share(d.actual_access),
     drivers: d.drivers ?? [],
     exclusion: { gender: fix(ex.gender), location: fix(ex.location), income: fix(ex.income) },
     peers: (d.peers ?? []).map(normalizeCountry),
+    opportunity: d.opportunity ?? (d.unlock_insight ? { summary: d.unlock_insight, products: [] } : undefined),
   };
+}
+
+/** Bands as defined by the backend: low < 0.35 ≤ medium < 0.70 ≤ high. */
+export function bandOf(p: number): ScoreResponse["band"] {
+  return p < 0.35 ? "low" : p < 0.7 ? "medium" : "high";
 }
 
 function normalizeScore(s: ScoreResponse): ScoreResponse {
   const probability = share(s.probability);
-  const band = s.band ?? (probability < 0.35 ? "low" : probability <= 0.65 ? "medium" : "high");
-  return { probability, band, top_factors: s.top_factors ?? [] };
+  return { probability, band: s.band ?? bandOf(probability), top_factors: s.top_factors ?? [] };
 }
 
 /* ---------- public API ---------- */
@@ -120,7 +223,9 @@ export async function getCountries(): Promise<Country[]> {
 
 export async function getCountry(iso3: string): Promise<CountryDetail> {
   const code = encodeURIComponent(iso3.toUpperCase());
-  const raw = USE_MOCKS ? await viaMock(async () => (await mocks()).country(code)) : await http<RawDetail>(`/api/countries/${code}`);
+  const raw = USE_MOCKS
+    ? await viaMock(async () => (await mocks()).country(code))
+    : await http<RawDetail>(`/api/countries/${code}`);
   return normalizeDetail(raw);
 }
 
@@ -131,8 +236,32 @@ export async function scoreProfile(body: ScoreRequest): Promise<ScoreResponse> {
   return normalizeScore(raw);
 }
 
-export async function getMeta(): Promise<Meta> {
-  return USE_MOCKS ? viaMock(async () => (await mocks()).meta()) : http<Meta>("/api/meta");
+let metaPromise: Promise<Meta> | null = null;
+
+/** Model metrics, form options and index weights. Cached for the session (nav and pages share it). */
+export function getMeta(): Promise<Meta> {
+  metaPromise ??= (USE_MOCKS ? viaMock(async () => (await mocks()).meta()) : http<Meta>("/api/meta")).catch((e: unknown) => {
+    metaPromise = null;
+    throw e;
+  });
+  return metaPromise;
+}
+
+export async function getHealth(): Promise<Health> {
+  return USE_MOCKS ? { status: "ok", model_loaded: false } : http<Health>("/api/health");
+}
+
+/**
+ * Where the quadrant chart splits the axes. The mocks follow the design (50 / 50);
+ * the backend counts a score as high at or above the dataset median.
+ */
+export function quadrantSplit(countries: Country[]): { access: number; green: number; label: string } {
+  if (USE_MOCKS || countries.length === 0) return { access: 50, green: 50, label: "split at 50" };
+  return {
+    access: median(countries.map((c) => c.access_score)) ?? 50,
+    green: median(countries.map((c) => c.green_score)) ?? 50,
+    label: "split at the medians",
+  };
 }
 
 /* ---------- static assets ---------- */

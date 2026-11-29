@@ -1,7 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
-import { isMock } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import type { AsyncState } from "@/lib/useAsync";
+import { useIllustrative } from "@/lib/useIllustrative";
 
 export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return <div aria-hidden="true" className={cn("skeleton", className)} style={style} />;
@@ -58,9 +60,10 @@ export function Unavailable({ className }: { className?: string }) {
   return <p className={cn("m-0 text-[13px] text-fg-soft", className)}>Data unavailable right now.</p>;
 }
 
-/** "Illustrative data" chip — only rendered while mock data is on. */
+/** "Illustrative data" chip — rendered while mocks are on or the backend reports demo figures. */
 export function IllustrativeBadge({ className }: { className?: string }) {
-  if (!isMock) return null;
+  const illustrative = useIllustrative();
+  if (!illustrative) return null;
   return (
     <span className={cn("rounded-pill bg-amber-wash px-3 py-1.5 text-xs font-semibold text-amber-light", className)}>
       Illustrative data
