@@ -219,7 +219,9 @@ export function bandOf(p: number): ScoreResponse["band"] {
 }
 
 function normalizeScore(s: ScoreResponse): ScoreResponse {
-  const probability = share(s.probability);
+  // Unlike the percentage fields, `probability` is already 0–1 in both the API and the mocks.
+  const p = Number(s.probability);
+  const probability = Number.isFinite(p) ? Math.min(1, Math.max(0, p)) : NaN;
   return { probability, band: s.band ?? bandOf(probability), top_factors: s.top_factors ?? [] };
 }
 

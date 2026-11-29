@@ -8,6 +8,9 @@ import type { ProductMatch } from "@/lib/products";
 import { colors } from "@/lib/tokens";
 import type { Band, ScoreRequest, ScoreResponse } from "@/lib/types";
 
+/** Effects smaller than half a percentage point are left out of the explanation. */
+const MIN_EFFECT = 0.005;
+
 const BAND: Record<Band, { label: string; color: string; headline: string }> = {
   low: { label: "Low", color: colors.amber.DEFAULT, headline: "Likely shut out of formal finance today." },
   medium: { label: "Medium", color: colors.blue, headline: "Within reach with the right product." },
@@ -107,8 +110,10 @@ export function WhyThisScore({
   request: ScoreRequest;
   countryName: string;
 }) {
+  // The trained model explains scores against a fixed reference profile, so answers that
+  // match the reference come back with an effect of 0; they carry no information here.
   const items = (result?.top_factors ?? [])
-    .slice()
+    .filter((f) => Math.abs(f.effect) >= MIN_EFFECT)
     .sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect))
     .slice(0, 6)
     .map((f) => ({ label: factorLabel(f.feature, request, countryName), effect: f.effect }));
@@ -116,8 +121,11 @@ export function WhyThisScore({
     <div className="card p-[26px]">
       <h2 className="h2">Why this score</h2>
       <p className="sub mb-4">The answers that move this likelihood most (pts)</p>
-      {result ? (
-        <DivergingBars items={items} maxPts={26} />
+      {result && items.length === 0 ? (
+        <p className="m-0 text-[13px] text-fg-soft">None of these answers moves the likelihood noticeably.</p>
+      ) : result ? (
+        // The design's scale is ±26 pts; widen it when the model returns larger effects.
+        <DivergingBars items={items} maxPts={Math.max(26, ...items.map((i) => Math.ceil(Math.abs(i.effect) * 100)))} />
       ) : (
         Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="my-3 h-4" />)
       )}
