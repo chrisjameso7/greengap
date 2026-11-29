@@ -104,10 +104,10 @@ function ModelCard({ meta }: { meta: Meta }) {
           <dt className="text-xs text-fg-muted">Model</dt>
           <dd className="num m-0 text-lg font-bold">{meta.model_metrics.model_type}</dd>
         </div>
-        {meta.test_n !== undefined && (
+        {meta.model_metrics.test_n !== undefined && (
           <div className="rounded-row bg-surface-2 px-4 py-3">
             <dt className="text-xs text-fg-muted">Held-out test set</dt>
-            <dd className="num m-0 text-lg font-bold">{fmtPeople(meta.test_n)} adults</dd>
+            <dd className="num m-0 text-lg font-bold">{fmtPeople(meta.model_metrics.test_n)} adults</dd>
           </div>
         )}
         <div className="rounded-row bg-surface-2 px-4 py-3">

@@ -12,8 +12,8 @@
  * Units inside the UI
  *   - access_score, green_score: index 0–100.
  *   - Shares and probabilities (actual_access, predicted_access, exclusion values,
- *     account_ownership, borrowed_formal, probability): 0–1. The backend sends access
- *     percentages as 0–100; lib/api.ts converts them.
+ *     account_ownership, borrowed_formal, probability): 0–1. The backend sends these
+ *     percentages on 0–100 (probability excepted); lib/api.ts always divides them by 100.
  *   - Driver / factor `effect`: change in probability, 0–1 scale (0.12 = +12 pts).
  *   - unbanked_adults: absolute number of adults (15+) without an account.
  *
@@ -78,7 +78,7 @@ export interface CountryDetail extends Country {
   peers: Country[];
   /** Backend's actionable country takeaway. */
   unlock_insight?: string;
-  /** Optional: richer "Where capital should go" content (mocks only today). */
+  /** Optional: richer "Where capital should go" content. Built from unlock_insight + green_ready_unbanked in live mode. */
   opportunity?: {
     summary: string;
     green_ready_unbanked?: number;
@@ -127,11 +127,15 @@ export interface Meta {
     f1: number;
     /** True while the metrics are placeholders (no trained model artifact loaded). */
     is_mock: boolean;
+    /** Held-out test size (adults), when the model artifact supplies it. */
+    test_n?: number;
   };
+  /** Whether the country figures are synthetic demo data or verified real extracts. */
+  data_status?: "synthetic" | "real";
+  /** Scores at or above these are "high"; the quadrant chart's dividers sit here. */
+  quadrant_thresholds?: { access: number; green_readiness: number };
   /** Weight of each component inside the two indices, keyed by component code. */
   index_weights: { access: Record<string, number>; green_readiness: Record<string, number> };
-  /** Optional: size of the held-out test set (adults). */
-  test_n?: number;
   /** Optional: headline figures for the Overview (mocks only today). */
   summary?: {
     account_ownership_change?: { pts: number; since: number };

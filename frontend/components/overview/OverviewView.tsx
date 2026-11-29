@@ -22,7 +22,7 @@ export function OverviewView() {
   const region = REGIONS.find((r) => r.key === regionKey) ?? REGIONS[0]!;
   const list = countries.data?.filter((c) => inRegion(c.region, region.key));
   const failed = Boolean(countries.error);
-  const split = quadrantSplit(countries.data ?? []);
+  const split = quadrantSplit(countries.data ?? [], meta.data);
   const hoverIso = countries.data?.some((c) => c.iso3 === hover) ? hover : (countries.data?.[0]?.iso3 ?? hover);
 
   return (

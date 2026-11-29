@@ -136,10 +136,10 @@ export function StatTiles({ countries, meta }: { countries: AsyncState<Country[]
                     <span className="text-amber-light">Placeholder metrics</span>
                   </>
                 )}
-                {m.test_n !== undefined && (
+                {m.model_metrics.test_n !== undefined && (
                   <>
                     <br />
-                    test n = {fmtPeople(m.test_n)} adults
+                    test n = {fmtPeople(m.model_metrics.test_n)} adults
                   </>
                 )}
               </div>

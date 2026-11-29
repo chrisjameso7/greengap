@@ -85,11 +85,14 @@ async function viaMock<T>(fn: () => Promise<T>): Promise<T> {
 
 /* ---------- adapters ---------- */
 
-/** Accepts 0–1 or 0–100 and returns 0–1. */
+/**
+ * Percentages → 0–1 shares. The backend always sends 0–100 (its contract says to divide
+ * by 100 even for values at or below 1); the mocks already hold 0–1 shares.
+ */
 function share(v: unknown): number {
   const n = typeof v === "number" ? v : Number(v);
   if (!Number.isFinite(n)) return NaN;
-  return n > 1 ? n / 100 : n;
+  return USE_MOCKS ? n : n / 100;
 }
 const optShare = (v: unknown) => (v === undefined || v === null ? undefined : share(v));
 
@@ -142,6 +145,7 @@ const countFmt = (v: number) => Math.round(v);
 /** Backend indicator keys → panel rows. `${key}_normalized` gives the bar position. */
 const ACCESS_INDICATORS: IndicatorDef[] = [
   { key: "account_ownership_pct", name: "Account ownership", source: "Global Findex", format: pctFmt },
+  { key: "borrowed_formal_pct", name: "Borrowed from a formal lender", source: "Global Findex", format: pctFmt },
   { key: "mobile_money_pct", name: "Mobile money account", source: "Global Findex", format: pctFmt },
   { key: "branches_per_100k", name: "Bank branches / 100k adults", source: "IMF Financial Access Survey", format: countFmt },
   { key: "mobile_agents_per_100k", name: "Mobile money agents / 100k adults", source: "IMF Financial Access Survey", format: countFmt },
@@ -157,8 +161,10 @@ function panelFromDict(dict: Record<string, number>, defs: IndicatorDef[]): Indi
   return defs.flatMap((d) => {
     const v = dict[d.key];
     if (typeof v !== "number" || !Number.isFinite(v)) return [];
+    // Rows need the normalised position for their bar; skip any indicator the API doesn't scale.
     const norm = dict[`${d.key}_normalized`];
-    return [{ name: d.name, value: d.format(v), pct: typeof norm === "number" ? norm : 50, source: d.source }];
+    if (typeof norm !== "number") return [];
+    return [{ name: d.name, value: d.format(v), pct: norm, source: d.source }];
   });
 }
 
@@ -179,6 +185,7 @@ function adaptIndicators(raw: RawIndicators): { panels: CountryDetail["indicator
 
 type RawDetail = Omit<CountryDetail, "quadrant" | "peers" | "indicators" | "drivers" | "exclusion"> & {
   quadrant?: unknown;
+  green_ready_unbanked?: number;
   peers?: RawCountry[];
   indicators?: RawIndicators;
   drivers?: CountryDetail["drivers"];
@@ -200,7 +207,9 @@ function normalizeDetail(d: RawDetail): CountryDetail {
     drivers: d.drivers ?? [],
     exclusion: { gender: fix(ex.gender), location: fix(ex.location), income: fix(ex.income) },
     peers: (d.peers ?? []).map(normalizeCountry),
-    opportunity: d.opportunity ?? (d.unlock_insight ? { summary: d.unlock_insight, products: [] } : undefined),
+    opportunity:
+      d.opportunity ??
+      (d.unlock_insight ? { summary: d.unlock_insight, green_ready_unbanked: d.green_ready_unbanked, products: [] } : undefined),
   };
 }
 
@@ -252,16 +261,15 @@ export async function getHealth(): Promise<Health> {
 }
 
 /**
- * Where the quadrant chart splits the axes. The mocks follow the design (50 / 50);
- * the backend counts a score as high at or above the dataset median.
+ * Where the quadrant chart splits the axes: meta.quadrant_thresholds when the API sends
+ * them (the backend's medians; 50 / 50 in the mocks), else the medians of the country list.
  */
-export function quadrantSplit(countries: Country[]): { access: number; green: number; label: string } {
-  if (USE_MOCKS || countries.length === 0) return { access: 50, green: 50, label: "split at 50" };
-  return {
-    access: median(countries.map((c) => c.access_score)) ?? 50,
-    green: median(countries.map((c) => c.green_score)) ?? 50,
-    label: "split at the medians",
-  };
+export function quadrantSplit(countries: Country[], meta?: Meta): { access: number; green: number; label: string } {
+  const t = meta?.quadrant_thresholds;
+  const access = t?.access ?? (USE_MOCKS ? 50 : (median(countries.map((c) => c.access_score)) ?? 50));
+  const green = t?.green_readiness ?? (USE_MOCKS ? 50 : (median(countries.map((c) => c.green_score)) ?? 50));
+  const at50 = Math.abs(access - 50) < 0.05 && Math.abs(green - 50) < 0.05;
+  return { access, green, label: at50 ? "split at 50" : "split at the medians" };
 }
 
 /* ---------- static assets ---------- */

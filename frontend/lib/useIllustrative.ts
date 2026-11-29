@@ -4,12 +4,14 @@ import { getMeta, isMock } from "./api";
 import { useAsync } from "./useAsync";
 
 /**
- * True while the app shows illustrative figures: always with mocks on, and in live mode
- * while the backend reports placeholder model metrics (meta.model_metrics.is_mock).
- * The backend has no separate flag for synthetic country data yet, so is_mock stands in.
+ * True while the app shows illustrative country figures: always with mocks on, and in live
+ * mode while the backend reports meta.data_status = "synthetic". (Older APIs without
+ * data_status fall back to model_metrics.is_mock.) Model status is shown separately.
  */
 export function useIllustrative(): boolean {
   const meta = useAsync("meta", getMeta);
   if (isMock) return true;
-  return meta.data?.model_metrics.is_mock ?? false;
+  const m = meta.data;
+  if (!m) return false;
+  return m.data_status ? m.data_status === "synthetic" : m.model_metrics.is_mock;
 }

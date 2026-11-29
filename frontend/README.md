@@ -39,7 +39,7 @@ Copy `.env.example` to `.env.local` and edit it.
 | **Mock** | `NEXT_PUBLIC_API_URL` is empty, or `NEXT_PUBLIC_USE_MOCKS=true` | `lib/mocks/*` — the sample data from `design-handoff/screens/`, plus generated profiles for every mock country |
 | **Live** | `NEXT_PUBLIC_API_URL` is set and mocks are not forced | The FastAPI backend |
 
-In mock mode the UI shows **"Illustrative data"** badges and footnotes, and the Score page's nav chip reads "Illustrative model". In live mode the badges stay while the backend reports placeholder model metrics (`meta.model_metrics.is_mock`), and the chip reads "Demo model". Once a trained model is loaded, the badges disappear and the chip reads "Model live".
+In mock mode the UI shows **"Illustrative data"** badges and footnotes, and the Score page's nav chip reads "Illustrative model". In live mode the badges stay while the backend reports `meta.data_status = "synthetic"`. The chip reads "Demo model" while `meta.model_metrics.is_mock` is true, and "Model live" once a trained model is loaded.
 
 ### Switching to the real API
 
@@ -69,11 +69,11 @@ Everything goes through **`lib/api.ts`**. Pages never import mocks.
 
 The adapters in `lib/api.ts` follow the backend's `docs/API_CONTRACT.md`:
 - **Quadrant labels:** `Green Gap`, `Green Leaders`, `Access First` and `Emerging Base` map to the UI's segments. A missing quadrant is computed from the scores.
-- **Quadrant split:** the backend splits at the dataset medians, so the chart's blocks meet there too (`quadrantSplit()`).
+- **Quadrant split:** the chart's blocks meet at `meta.quadrant_thresholds` (the backend's medians), via `quadrantSplit()`.
 - **Indicators:** the flat `indicators` dict (`account_ownership_pct`, …, `*_normalized`) becomes the two indicator panels.
-- **Units:** access percentages on 0–100 become 0–1 shares.
-- **Insight:** `unlock_insight` fills the "Where capital should go" panel.
-- **Fallbacks:** peers are derived on the client when the API sends none. Panels without data (drivers, exclusion splits) are hidden.
+- **Units:** the backend's 0–100 percentages (`account_ownership`, `borrowed_formal`, `actual_access`, `predicted_access`, exclusion values) are always divided by 100.
+- **Opportunity panel:** `unlock_insight` and `green_ready_unbanked` fill "Where capital should go".
+- **Fallbacks:** peers are derived on the client when the API sends none. Driver and exclusion panels show only for countries that have that data.
 
 What the frontend still needs from the API is listed in [`BACKEND_REQUESTS.md`](BACKEND_REQUESTS.md).
 

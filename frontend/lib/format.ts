@@ -59,6 +59,27 @@ const FEATURE_LABELS: Record<string, string> = {
   age: "Age",
 };
 
+/**
+ * Labels for country-level drivers (mean SHAP per feature). The sign carries the direction,
+ * so the label names the factor neutrally ("Internet access −14" = it lowers access here).
+ */
+const DRIVER_LABELS: Record<string, string> = {
+  economy: "Country context",
+  age: "Age",
+  gender: "Gender",
+  education: "Education",
+  income_quintile: "Income level",
+  employed: "Employment",
+  urban: "Urban or rural location",
+  has_mobile: "Mobile phone ownership",
+  has_internet: "Internet access",
+};
+
+/** Label for a country driver: known feature codes get neutral names; free-text labels pass through. */
+export function driverLabel(feature: string): string {
+  return DRIVER_LABELS[feature] ?? featureLabel(feature);
+}
+
 /** Human label for a model feature. Unknown codes are de-snake-cased. */
 export function featureLabel(feature: string): string {
   const known = FEATURE_LABELS[feature];

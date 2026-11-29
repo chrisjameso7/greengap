@@ -4,7 +4,7 @@ import { useState } from "react";
 import { DivergingBars } from "@/components/charts/DivergingBars";
 import { RingGauge } from "@/components/charts/RingGauge";
 import { LegendSwatch } from "@/components/ui/SegmentChip";
-import { featureLabel, fmtPct, fmtPeople, fmtSigned, median, ordinal } from "@/lib/format";
+import { driverLabel, fmtPct, fmtPeople, fmtSigned, median, ordinal } from "@/lib/format";
 import { SEGMENTS } from "@/lib/segments";
 import { colors } from "@/lib/tokens";
 import type { Country, CountryDetail, ExclusionSplit, Indicator } from "@/lib/types";
@@ -129,7 +129,7 @@ export function IndicatorPanel({
 /* ---------- drivers + exclusion ---------- */
 
 export function DriversPanel({ d }: { d: CountryDetail }) {
-  const items = [...d.drivers].sort((a, b) => b.effect - a.effect).map((x) => ({ label: featureLabel(x.feature), effect: x.effect }));
+  const items = [...d.drivers].sort((a, b) => b.effect - a.effect).map((x) => ({ label: driverLabel(x.feature), effect: x.effect }));
   return (
     <section aria-label="Drivers of access" className="card p-[26px]">
       <h2 className="h2">What moves access here</h2>

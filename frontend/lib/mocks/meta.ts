@@ -13,8 +13,10 @@ export const MOCK_META: Meta = {
     gender: ["female", "male"],
     income_quintile: [1, 2, 3, 4, 5],
   },
-  model_metrics: { model_type: "LightGBM", auc: 0.87, f1: 0.81, is_mock: true },
-  test_n: 29000,
+  model_metrics: { model_type: "LightGBM", auc: 0.87, f1: 0.81, is_mock: true, test_n: 29000 },
+  data_status: "synthetic",
+  // The design's sample data splits at 50.
+  quadrant_thresholds: { access: 50, green_readiness: 50 },
   index_weights: {
     access: {
       findex_account_ownership: 0.45,
