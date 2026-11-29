@@ -1,7 +1,7 @@
 # Frontend → backend: integration notes and requests
 
 **From:** frontend (`frontend/` on the `frontend` branch)
-**Last checked against:** `greengap-backend` @ `94def72` ("Normalize formal borrowing for country indicator bars"), run locally with uvicorn
+**Last checked against:** `greengap-backend` @ `94def72` ("Normalize formal borrowing for country indicator bars") and PR #1 `leon/ml-pipeline` @ `21bd3b3`, run locally with uvicorn
 
 Thanks, Chris: round 1 is in, and the frontend now uses every new field. All five endpoints work from the browser, and every design panel renders where the API has the data.
 
@@ -31,6 +31,32 @@ All percentages from the API are divided by 100, as the contract says, including
 | 2 | Drivers and exclusion for more economies | ⏳ Waiting on real data. The demo covers 5 economies; wider coverage depends on the real Findex extracts and country-level model attributions. The frontend needs no change: the panels appear for any country that has the data |
 
 Nothing else is outstanding on the data side.
+
+---
+
+## Round 3: wiring in Leon's model (PR #1)
+
+We ran the backend locally with Leon's model (fixed wrapper, see `ML_REQUESTS.md`) and his exact library versions. `model_loaded: true`, scoring takes about 7 ms, and the frontend shows "Model live" end to end. To ship it:
+
+1. **Pin the ML libraries in `api/requirements.txt` to Leon's versions.** A joblib file is a pickle and only reliably loads on the versions it was saved with; the current ranges would let the Docker build pick something newer.
+   ```
+   scikit-learn==1.9.1
+   lightgbm==4.7.0
+   pandas==3.1.1
+   numpy==2.5.5
+   joblib==1.6.0
+   ```
+   (`python:3.12-slim` matches Leon's Python 3.12.) `shap` can be dropped, since the API computes its own Shapley effects.
+2. **Make a rejected artifact visible.** Today a bad wrapper only logs a warning and quietly serves the demo scorer, which is exactly what happened with the first version of the file. Consider failing loudly at startup when `model.joblib` exists but doesn't load (or exposing the reason in `/api/health`).
+3. **Feed Leon's `data/outputs/findex.csv` into the builder.**
+   - `predicted_access` and `driver_*` go in as the optional columns, the drivers once they're in probability units.
+   - His `actual_access` is real Findex 2025 account ownership and can replace the synthetic `account_ownership_pct`.
+   - Expect the map to change: Senegal goes 57 → 77%, Nigeria 50 → 63%, Bangladesh 56 → 43%. Segments will move, since the medians will too.
+   - Switch to `--data-status real` only once all inputs are real. The frontend then drops its "Illustrative data" badges by itself.
+4. **Rwanda** isn't in the Findex 2025 sample, so the model has no country effect for it. Drop it from the dataset, or keep it with a note.
+5. **Merge order:** merge `greengap-backend` into `main` first, then Leon's PR (rebased), then `frontend`. Both `greengap-backend` and Leon's PR add `.gitignore`. Leon's ignores `data/processed/`, which would hide future rebuilds of `country_scores.json`. Backend's ignores `api/artifacts/*.joblib`, which is fine because Leon's file is committed and stays tracked.
+
+The frontend needs no change for any of this.
 
 ---
 

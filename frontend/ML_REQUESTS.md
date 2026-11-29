@@ -2,8 +2,58 @@
 
 **From:** frontend (`frontend/` on the `frontend` branch)
 **For:** Leon (Findex microdata, model training)
-**Checked against:** `greengap-backend` @ `94def72`. Its README section "Model handoff" is the technical spec, and this note follows it.
+**Checked against:** `greengap-backend` @ `94def72` and PR #1 `leon/ml-pipeline` @ `21bd3b3`. The backend README section "Model handoff" is the technical spec.
 **Deadline:** Mon 30 Nov, 9 PM Lagos. Items are in priority order, so the first one alone already makes the demo "live".
+
+---
+
+## Review of PR #1 (`leon/ml-pipeline` @ `21bd3b3`)
+
+Thanks, Leon. This is solid work. We loaded `model.joblib` safely (it references only sklearn, numpy and LightGBM classes), plugged it into the backend locally with your exact library versions, and ran the whole app against it.
+
+### What works ✅
+- **The model is good.** With the wrapper fix below, the backend loads it, `/api/health` shows `model_loaded: true`, and the app shows "Model live" with your metrics (AUC 0.882, F1 0.877, test n 28,818). Scoring takes about 7 ms, and results behave sensibly: the example Nigerian profile scores 66%, internet raises it to 87%, no phone lowers it to 34%, and Kenya and Sweden score over 90%.
+- **Inputs match the API exactly:** the same nine fields and values, with encoding inside the pipeline.
+- **Real account ownership** (`actual_access`) for 140 economies, and `predicted_access` within 1.9 pts of it everywhere.
+- **The handoff doc and limitations are clear.** We'll reuse the limitations on the Method page.
+
+### Must fix before merging ❌
+
+**1. The backend rejects the artifact as delivered and silently falls back to the demo scorer.** Its loader validates two keys strictly:
+- `reference` must be a full score request (the nine fields) or be left out. Yours holds dataset metadata, so validation fails with 18 errors.
+- `metrics` may only contain `model_type`, `auc`, `f1` and `test_n`. `accuracy`, `precision`, `recall`, `evaluation` and `survey_weighted` are rejected.
+
+Re-save with the metadata under its own key; the loader ignores other top-level keys:
+```python
+joblib.dump({
+    "model": pipeline,
+    "metrics": {"model_type": "LightGBM", "auc": 0.882, "f1": 0.8768, "test_n": 28818},
+    "info": {...},       # dataset details, extra metrics, versions: anything else
+    # "reference": {...} # optional: a full score request, see question 3 below
+}, "api/artifacts/model.joblib")
+```
+We tested exactly this. It loads and works.
+
+**2. The driver values in `findex.csv` must be in probability units.** They're in percentage points (e.g. 7.75), but the backend's dataset builder only accepts −1 to 1, so 553 of the 1,120 values would be rejected. Divide by 100 (7.75 → 0.0775).
+
+**3. The drivers need many more respondents.** SHAP was run on 2,000 respondents in total, a median of **14 per economy** (as few as 5). At that size the signs are noise. For example, Nigeria's row says owning a phone *lowers* access by 5 pts. The app would show these as "What moves access here" on every country page. TreeSHAP on LightGBM is fast, so please run it on all respondents, or at least about 300 per economy, before we publish drivers.
+
+**4. Repo hygiene, so the merge is clean:**
+- The PR is based on the initial commit, but the backend lives on `greengap-backend`, which hasn't been merged into `main` yet. Both branches add a `.gitignore`, so they'll conflict. Easiest fix: merge `greengap-backend` into `main` first, then rebase this PR on it.
+- Your `.gitignore` ignores `data/processed/`, but the backend commits `data/processed/country_scores.json`, so future rebuilds would be silently ignored. Please drop that line.
+- In `findex.csv`, `economy` should be named `iso3` to match the backend's inputs.
+
+### Still open (answers welcome, not blocking)
+- **SHAP reference profile:** none was supplied, so the backend explains every score against its default: a 30-year-old urban woman in Nigeria with secondary education, quintile 3, employed, with phone and internet. Pakistan profiles therefore show "Living in Pakistan −29 pts" (relative to Nigeria). Is that the baseline you want? A "typical adult" profile may read better.
+- **Calibration:** the UI shows probabilities as "likelihood %". Are they calibrated?
+- **F1 threshold:** which decision threshold was used (0.5?)
+- **Metrics vs served model:** the served model was refit on all data, while the metrics come from the earlier 80/20 split. Fine, and we'll say so on the Method page.
+- **Rwanda:** it isn't in the Findex 2025 sample, but the backend's demo dataset offers it. The model scores it with no country effect. Backend to decide (drop it, or use real data only).
+- **Biggest single lever (optional):** not provided. The Overview card stays hidden, which is fine.
+
+---
+
+## Original request (29 Nov)
 
 ## Where things stand
 
