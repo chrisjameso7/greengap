@@ -1,7 +1,7 @@
 # Frontend → backend: integration notes and requests
 
 **From:** frontend (`frontend/` on the `frontend` branch)
-**Last checked against:** `greengap-backend` @ `58deaa7` ("Expose country panel data and dataset provenance"), run locally with uvicorn
+**Last checked against:** `greengap-backend` @ `94def72` ("Normalize formal borrowing for country indicator bars"), run locally with uvicorn
 
 Thanks, Chris: round 1 is in, and the frontend now uses every new field. All five endpoints work from the browser, and every design panel renders where the API has the data.
 
@@ -23,13 +23,14 @@ All percentages from the API are divided by 100, as the contract says, including
 
 ---
 
-## Round 2: small follow-ups
+## Round 2: status
 
-### 1. `borrowed_formal_pct_normalized` in `indicators`
-`borrowed_formal_pct` now arrives in `indicators`, but without a `_normalized` partner the frontend can't place its bar, so the row is left out of the "Access to finance" panel. Adding `borrowed_formal_pct_normalized` (0–100 across the cohort, like the others) brings back the design's "Borrowed from a formal lender" row.
+| # | Request | Status |
+| --- | --- | --- |
+| 1 | `borrowed_formal_pct_normalized` in `indicators` | ✅ Done (all 28). "Borrowed from a formal lender" is back in the Access panel with its bar |
+| 2 | Drivers and exclusion for more economies | ⏳ Waiting on real data. The demo covers 5 economies; wider coverage depends on the real Findex extracts and country-level model attributions. The frontend needs no change: the panels appear for any country that has the data |
 
-### 2. Drivers and exclusion for more economies (when real data lands)
-Only 5 of the 28 demo countries have them today. This is fine for the demo, since the panels hide cleanly, but real Findex extracts should fill most countries.
+Nothing else is outstanding on the data side.
 
 ---
 
