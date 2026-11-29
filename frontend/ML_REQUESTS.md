@@ -17,6 +17,14 @@ Thanks, Leon. This is solid work. We loaded `model.joblib` safely (it references
 - **Real account ownership** (`actual_access`) for 140 economies, and `predicted_access` within 1.9 pts of it everywhere.
 - **The handoff doc and limitations are clear.** We'll reuse the limitations on the Method page.
 
+### Update: items 1, 2 and 4 are fixed on branch `ml-pipeline-fixes` (`bc77c1e`)
+That branch is Leon's commit plus one fix commit:
+- **Item 1:** model wrapper re-saved. Identical predictions; the backend's loader accepts it with real metrics.
+- **Item 2:** drivers in probability units, `economy` → `iso3`.
+- **Item 4:** `data/processed/` no longer ignored.
+
+Leon can merge it into `leon/ml-pipeline`, or the team can merge it instead of PR #1. **Item 3 (recomputing the drivers on more respondents) still needs Leon**, because it needs the raw microdata. Until then, the drivers are fine to ship to the backend but too noisy to present as findings. The rebase onto `greengap-backend` (item 4, first bullet) still happens at merge time.
+
 ### Must fix before merging ❌
 
 **1. The backend rejects the artifact as delivered and silently falls back to the demo scorer.** Its loader validates two keys strictly:
