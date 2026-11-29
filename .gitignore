@@ -11,9 +11,8 @@ env/
 # Jupyter
 .ipynb_checkpoints/
 
-# Raw and intermediate datasets
+# Raw datasets (data/processed/country_scores.json is committed by the backend)
 data/raw/
-data/processed/
 
 # Temporary files
 .DS_Store

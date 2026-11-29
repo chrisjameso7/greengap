@@ -21,6 +21,13 @@ Load the model:
     artifact = joblib.load('api/artifacts/model.joblib')
     model = artifact['model']
 
+The artifact is a dictionary in the shape the backend's loader validates:
+- `model`: the fitted pipeline.
+- `metrics`: only `model_type`, `auc`, `f1` and `test_n`. The backend rejects any other key.
+- `info`: everything else (the other evaluation metrics, dataset details and library versions).
+
+There is no `reference` key, so the backend explains scores against its default reference profile. If one is added, it must be a full score request with all nine fields.
+
 ## 3. Input contract
 Pass a pandas DataFrame with exactly these nine columns in this order:
 1. economy — uppercase ISO3 code
@@ -58,7 +65,7 @@ Survey-weighted metrics from a 20% respondent-level holdout (28,818 observations
 The final production pipeline was retrained on the full dataset. These metrics describe the earlier held-out evaluation, not an independent evaluation of the full-data model.
 
 ## 6. Country CSV fields
-- economy
+- iso3 (renamed from economy, to match the backend's inputs)
 - predicted_access
 - actual_access
 - respondents
@@ -73,7 +80,7 @@ The final production pipeline was retrained on the full dataset. These metrics d
 - driver_has_internet
 - shap_sample_n
 
-Access estimates are survey-weighted percentages. Driver values are preliminary, survey-weighted mean signed probability-scale SHAP contributions expressed in percentage points. The SHAP sample contains 2,000 respondents across 140 economies, so driver estimates should not be treated as stable national rankings or causal effects.
+Access estimates are survey-weighted percentages (0–100). Driver values are preliminary, survey-weighted mean signed SHAP contributions in probability units (0.0775 = 7.75 percentage points), as the backend's dataset builder requires values between −1 and 1. The SHAP sample contains 2,000 respondents across 140 economies, so driver estimates should not be treated as stable national rankings or causal effects.
 
 ## 7. Important limitations
 - Evaluation used a random respondent-level split, not a country-held-out or temporal evaluation.
