@@ -29,9 +29,33 @@ The API runs at `http://localhost:8000`. Open `/docs` for Swagger UI. CORS is op
 
 See the [API contract](docs/API_CONTRACT.md) for complete payloads and examples.
 
+## Repository layout
+
+| Folder | What's in it |
+| --- | --- |
+| [`api/`](api) | FastAPI service, scoring and the trained model (`api/artifacts/model.joblib`) |
+| [`frontend/`](frontend/README.md) | Next.js + TypeScript + Tailwind dashboard |
+| [`data/`](data/raw/DATA_SOURCES.md) | Country dataset (`processed/`), raw-input templates (`raw/`) and model outputs (`outputs/`) |
+| [`docs/`](docs/API_CONTRACT.md) | API contract and ML handoff |
+| [`notebooks/`](notebooks) | Findex data audit and model training |
+| [`scripts/`](scripts) | Country dataset builder |
+| [`design-handoff/`](design-handoff/MASTER_PROMPT.md) | Frontend brief, approved screens and world map geometry |
+
+## Frontend quick start
+
+With the API running on `http://localhost:8000`:
+
+```sh
+cd frontend
+npm install
+NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
+```
+
+Without `NEXT_PUBLIC_API_URL` the frontend runs on built-in illustrative mock data. See [frontend/README.md](frontend/README.md).
+
 ## Architecture and data build
 
-Adapt source CSVs using the [data source guide](data/raw/DATA_SOURCES.md). Rebuild with `python scripts/build_country_scores.py`, then restart the API to pick up the generated JSON. The script accepts `--raw-dir` and `--output` for alternate locations. The FastAPI app validates and indexes the country data at startup. The frontend lives in `web/`, with training notebooks in `notebooks/`.
+Adapt source CSVs using the [data source guide](data/raw/DATA_SOURCES.md). Rebuild with `python scripts/build_country_scores.py`, then restart the API to pick up the generated JSON. The script accepts `--raw-dir` and `--output` for alternate locations. The FastAPI app validates and indexes the country data at startup. The frontend lives in `frontend/`, with training notebooks in `notebooks/`.
 
 The builder joins the sources by ISO3 and reports economies excluded because of incomplete data. It min-max scales each indicator across the complete-case cohort to 0–100, maps constant columns to 50 and inverts normalized CO₂ intensity. Changing the cohort can change scores and quadrants.
 
