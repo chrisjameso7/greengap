@@ -87,6 +87,8 @@ def build(raw_dir: Path, data_status: DataStatus) -> CountryDataset:
 
     scaled = data[list(INDICATORS)].apply(normalize)
     scaled["co2_per_gdp"] = 100 - scaled["co2_per_gdp"]
+    borrowing = data.get("borrowed_formal_pct")
+    borrowing_scaled = normalize(borrowing.dropna()) if borrowing is not None else None
     access_weights = INDEX_WEIGHTS["access"]
     green_weights = INDEX_WEIGHTS["green_readiness"]
     access = (
@@ -125,13 +127,14 @@ def build(raw_dir: Path, data_status: DataStatus) -> CountryDataset:
             f"{metric}_normalized": round(float(scaled.at[iso3, metric]), 3) for metric in INDICATORS
         })
         borrowed = row.get("borrowed_formal_pct")
+        if borrowing_scaled is not None and iso3 in borrowing_scaled.index:
+            indicators["borrowed_formal_pct"] = float(borrowed)
+            indicators["borrowed_formal_pct_normalized"] = round(float(borrowing_scaled.at[iso3]), 3)
         income = row.get("income_group")
         green_ready = row.get("green_ready_unbanked")
         unbanked = round(int(row["adult_population"]) * (1 - actual / 100))
         if pd.notna(green_ready) and green_ready > unbanked:
             raise ValueError(f"{iso3}: green_ready_unbanked exceeds unbanked_adults")
-        if pd.notna(borrowed):
-            indicators["borrowed_formal_pct"] = float(borrowed)
         drivers = [
             {"feature": feature, "effect": float(row[column])}
             for column, feature in DRIVER_COLUMNS.items() if pd.notna(row.get(column))

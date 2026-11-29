@@ -32,7 +32,8 @@
         "firms_energy_mgmt_pct_normalized": 15.517,
         "renewable_energy_pct_normalized": 18.293,
         "co2_per_gdp_normalized": 64.179,
-        "borrowed_formal_pct": 15.0
+        "borrowed_formal_pct": 15.0,
+        "borrowed_formal_pct_normalized": 22.727
       },
       "predicted_access": 58.0,
       "actual_access": 56.0,
@@ -66,7 +67,8 @@
         "firms_energy_mgmt_pct_normalized": 58.621,
         "renewable_energy_pct_normalized": 48.78,
         "co2_per_gdp_normalized": 74.627,
-        "borrowed_formal_pct": 29.0
+        "borrowed_formal_pct": 29.0,
+        "borrowed_formal_pct_normalized": 54.545
       },
       "predicted_access": 85.0,
       "actual_access": 87.0,
@@ -158,7 +160,8 @@
         "firms_energy_mgmt_pct_normalized": 67.241,
         "renewable_energy_pct_normalized": 19.512,
         "co2_per_gdp_normalized": 64.179,
-        "borrowed_formal_pct": 46.0
+        "borrowed_formal_pct": 46.0,
+        "borrowed_formal_pct_normalized": 93.182
       },
       "predicted_access": 98.0,
       "actual_access": 99.0,
@@ -191,7 +194,8 @@
         "firms_energy_mgmt_pct_normalized": 62.069,
         "renewable_energy_pct_normalized": 29.268,
         "co2_per_gdp_normalized": 65.672,
-        "borrowed_formal_pct": 31.0
+        "borrowed_formal_pct": 31.0,
+        "borrowed_formal_pct_normalized": 59.091
       },
       "predicted_access": 88.0,
       "actual_access": 89.0,
@@ -224,7 +228,8 @@
         "firms_energy_mgmt_pct_normalized": 39.655,
         "renewable_energy_pct_normalized": 29.268,
         "co2_per_gdp_normalized": 71.642,
-        "borrowed_formal_pct": 19.0
+        "borrowed_formal_pct": 19.0,
+        "borrowed_formal_pct_normalized": 31.818
       },
       "predicted_access": 70.0,
       "actual_access": 68.0,
@@ -257,7 +262,8 @@
         "firms_energy_mgmt_pct_normalized": 91.379,
         "renewable_energy_pct_normalized": 17.073,
         "co2_per_gdp_normalized": 88.06,
-        "borrowed_formal_pct": 41.0
+        "borrowed_formal_pct": 41.0,
+        "borrowed_formal_pct_normalized": 81.818
       },
       "predicted_access": 98.0,
       "actual_access": 99.0,
@@ -290,7 +296,8 @@
         "firms_energy_mgmt_pct_normalized": 12.069,
         "renewable_energy_pct_normalized": 0.0,
         "co2_per_gdp_normalized": 35.821,
-        "borrowed_formal_pct": 6.0
+        "borrowed_formal_pct": 6.0,
+        "borrowed_formal_pct_normalized": 2.273
       },
       "predicted_access": 46.0,
       "actual_access": 42.0,
@@ -323,7 +330,8 @@
         "firms_energy_mgmt_pct_normalized": 5.172,
         "renewable_energy_pct_normalized": 97.561,
         "co2_per_gdp_normalized": 88.06,
-        "borrowed_formal_pct": 8.0
+        "borrowed_formal_pct": 8.0,
+        "borrowed_formal_pct_normalized": 6.818
       },
       "predicted_access": 42.0,
       "actual_access": 46.0,
@@ -356,7 +364,8 @@
         "firms_energy_mgmt_pct_normalized": 81.034,
         "renewable_energy_pct_normalized": 10.976,
         "co2_per_gdp_normalized": 92.537,
-        "borrowed_formal_pct": 43.0
+        "borrowed_formal_pct": 43.0,
+        "borrowed_formal_pct_normalized": 86.364
       },
       "predicted_access": 98.0,
       "actual_access": 99.0,
@@ -390,7 +399,8 @@
         "firms_energy_mgmt_pct_normalized": 29.31,
         "renewable_energy_pct_normalized": 41.463,
         "co2_per_gdp_normalized": 77.612,
-        "borrowed_formal_pct": 12.0
+        "borrowed_formal_pct": 12.0,
+        "borrowed_formal_pct_normalized": 15.909
       },
       "predicted_access": 65.0,
       "actual_access": 69.0,
@@ -482,7 +492,8 @@
         "firms_energy_mgmt_pct_normalized": 37.931,
         "renewable_energy_pct_normalized": 20.732,
         "co2_per_gdp_normalized": 40.299,
-        "borrowed_formal_pct": 16.0
+        "borrowed_formal_pct": 16.0,
+        "borrowed_formal_pct_normalized": 25.0
       },
       "predicted_access": 65.0,
       "actual_access": 61.0,
@@ -515,7 +526,8 @@
         "firms_energy_mgmt_pct_normalized": 48.276,
         "renewable_energy_pct_normalized": 35.366,
         "co2_per_gdp_normalized": 32.836,
-        "borrowed_formal_pct": 13.0
+        "borrowed_formal_pct": 13.0,
+        "borrowed_formal_pct_normalized": 18.182
       },
       "predicted_access": 81.0,
       "actual_access": 83.0,
@@ -548,7 +560,8 @@
         "firms_energy_mgmt_pct_normalized": 82.759,
         "renewable_energy_pct_normalized": 2.439,
         "co2_per_gdp_normalized": 74.627,
-        "borrowed_formal_pct": 33.0
+        "borrowed_formal_pct": 33.0,
+        "borrowed_formal_pct_normalized": 63.636
       },
       "predicted_access": 97.0,
       "actual_access": 98.0,
@@ -582,7 +595,8 @@
         "firms_energy_mgmt_pct_normalized": 37.931,
         "renewable_energy_pct_normalized": 74.39,
         "co2_per_gdp_normalized": 86.567,
-        "borrowed_formal_pct": 23.0
+        "borrowed_formal_pct": 23.0,
+        "borrowed_formal_pct_normalized": 40.909
       },
       "predicted_access": 76.0,
       "actual_access": 79.0,
@@ -674,7 +688,8 @@
         "firms_energy_mgmt_pct_normalized": 34.483,
         "renewable_energy_pct_normalized": 6.098,
         "co2_per_gdp_normalized": 62.687,
-        "borrowed_formal_pct": 10.0
+        "borrowed_formal_pct": 10.0,
+        "borrowed_formal_pct_normalized": 11.364
       },
       "predicted_access": 51.0,
       "actual_access": 49.0,
@@ -707,7 +722,8 @@
         "firms_energy_mgmt_pct_normalized": 36.207,
         "renewable_energy_pct_normalized": 4.878,
         "co2_per_gdp_normalized": 61.194,
-        "borrowed_formal_pct": 14.0
+        "borrowed_formal_pct": 14.0,
+        "borrowed_formal_pct_normalized": 20.455
       },
       "predicted_access": 59.0,
       "actual_access": 56.0,
@@ -741,7 +757,8 @@
         "firms_energy_mgmt_pct_normalized": 65.121,
         "renewable_energy_pct_normalized": 65.854,
         "co2_per_gdp_normalized": 77.612,
-        "borrowed_formal_pct": 7.0
+        "borrowed_formal_pct": 7.0,
+        "borrowed_formal_pct_normalized": 4.545
       },
       "predicted_access": 46.0,
       "actual_access": 50.0,
@@ -833,7 +850,8 @@
         "firms_energy_mgmt_pct_normalized": 0.0,
         "renewable_energy_pct_normalized": 42.683,
         "co2_per_gdp_normalized": 50.746,
-        "borrowed_formal_pct": 5.0
+        "borrowed_formal_pct": 5.0,
+        "borrowed_formal_pct_normalized": 0.0
       },
       "predicted_access": 31.0,
       "actual_access": 27.0,
@@ -866,7 +884,8 @@
         "firms_energy_mgmt_pct_normalized": 31.034,
         "renewable_energy_pct_normalized": 25.61,
         "co2_per_gdp_normalized": 77.612,
-        "borrowed_formal_pct": 18.0
+        "borrowed_formal_pct": 18.0,
+        "borrowed_formal_pct_normalized": 29.545
       },
       "predicted_access": 59.0,
       "actual_access": 57.0,
@@ -899,7 +918,8 @@
         "firms_energy_mgmt_pct_normalized": 36.207,
         "renewable_energy_pct_normalized": 28.049,
         "co2_per_gdp_normalized": 53.731,
-        "borrowed_formal_pct": 15.0
+        "borrowed_formal_pct": 15.0,
+        "borrowed_formal_pct_normalized": 22.727
       },
       "predicted_access": 64.0,
       "actual_access": 62.0,
@@ -933,7 +953,8 @@
         "firms_energy_mgmt_pct_normalized": 22.414,
         "renewable_energy_pct_normalized": 87.805,
         "co2_per_gdp_normalized": 94.03,
-        "borrowed_formal_pct": 15.0
+        "borrowed_formal_pct": 15.0,
+        "borrowed_formal_pct_normalized": 22.727
       },
       "predicted_access": 69.0,
       "actual_access": 72.0,
@@ -1025,7 +1046,8 @@
         "firms_energy_mgmt_pct_normalized": 17.241,
         "renewable_energy_pct_normalized": 41.463,
         "co2_per_gdp_normalized": 68.657,
-        "borrowed_formal_pct": 9.0
+        "borrowed_formal_pct": 9.0,
+        "borrowed_formal_pct_normalized": 9.091
       },
       "predicted_access": 54.0,
       "actual_access": 57.0,
@@ -1058,7 +1080,8 @@
         "firms_energy_mgmt_pct_normalized": 100.0,
         "renewable_energy_pct_normalized": 62.195,
         "co2_per_gdp_normalized": 100.0,
-        "borrowed_formal_pct": 45.0
+        "borrowed_formal_pct": 45.0,
+        "borrowed_formal_pct_normalized": 90.909
       },
       "predicted_access": 99.0,
       "actual_access": 100.0,
@@ -1091,7 +1114,8 @@
         "firms_energy_mgmt_pct_normalized": 10.345,
         "renewable_energy_pct_normalized": 92.683,
         "co2_per_gdp_normalized": 91.045,
-        "borrowed_formal_pct": 11.0
+        "borrowed_formal_pct": 11.0,
+        "borrowed_formal_pct_normalized": 13.636
       },
       "predicted_access": 55.0,
       "actual_access": 53.0,
@@ -1124,7 +1148,8 @@
         "firms_energy_mgmt_pct_normalized": 12.069,
         "renewable_energy_pct_normalized": 100.0,
         "co2_per_gdp_normalized": 97.015,
-        "borrowed_formal_pct": 14.0
+        "borrowed_formal_pct": 14.0,
+        "borrowed_formal_pct_normalized": 20.455
       },
       "predicted_access": 62.0,
       "actual_access": 66.0,
@@ -1157,7 +1182,8 @@
         "firms_energy_mgmt_pct_normalized": 60.345,
         "renewable_energy_pct_normalized": 6.098,
         "co2_per_gdp_normalized": 70.149,
-        "borrowed_formal_pct": 49.0
+        "borrowed_formal_pct": 49.0,
+        "borrowed_formal_pct_normalized": 100.0
       },
       "predicted_access": 96.0,
       "actual_access": 97.0,
@@ -1190,7 +1216,8 @@
         "firms_energy_mgmt_pct_normalized": 46.552,
         "renewable_energy_pct_normalized": 19.512,
         "co2_per_gdp_normalized": 0.0,
-        "borrowed_formal_pct": 21.0
+        "borrowed_formal_pct": 21.0,
+        "borrowed_formal_pct_normalized": 36.364
       },
       "predicted_access": 76.0,
       "actual_access": 78.0,
@@ -1223,7 +1250,8 @@
         "firms_energy_mgmt_pct_normalized": 53.448,
         "renewable_energy_pct_normalized": 4.878,
         "co2_per_gdp_normalized": 13.433,
-        "borrowed_formal_pct": 17.0
+        "borrowed_formal_pct": 17.0,
+        "borrowed_formal_pct_normalized": 27.273
       },
       "predicted_access": 83.0,
       "actual_access": 85.0,

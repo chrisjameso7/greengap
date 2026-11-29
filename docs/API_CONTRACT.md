@@ -76,7 +76,7 @@ The example shows one economy for brevity. The API returns all supported ISO3 co
 
 ## Frontend integration fields
 
-Country summaries and details send account_ownership and available borrowed_formal as percentages from 0 through 100. Divide these values by 100 in the frontend, including values at or below 1. Formal borrowing means borrowing from a formal financial institution. Optional income_group is a display label. Details also mirror borrowing as indicators.borrowed_formal_pct.
+Country summaries and details send account_ownership and available borrowed_formal as percentages from 0 through 100. Divide these values by 100 in the frontend, including values at or below 1. Formal borrowing means borrowing from a formal financial institution. Optional income_group is a display label. Details also mirror borrowing as indicators.borrowed_formal_pct and provide indicators.borrowed_formal_pct_normalized. The normalized bar value is on a 0–100 scale using the economies in the scoring cohort with reported borrowing. Equal rates all map to 50. Both indicator keys are omitted when borrowing is unavailable. Borrowing does not affect the access index or quadrant.
 
 Country details can include the following fields when available.
 
