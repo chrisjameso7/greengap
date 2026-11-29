@@ -1,10 +1,25 @@
+# Python
 __pycache__/
 *.py[cod]
+*.pyo
+
+# Virtual environments and secrets
 .venv/
+venv/
+env/
 .env
 .env.*
+
+# Jupyter
 .ipynb_checkpoints/
+
+# Raw datasets stay local; only the templates are committed.
+# (data/processed/country_scores.json and api/artifacts/model.joblib are committed on purpose.)
 /data/raw/*
 !/data/raw/.gitkeep
 !/data/raw/DATA_SOURCES.md
-/api/artifacts/*.joblib
+
+# Temporary files
+.DS_Store
+Thumbs.db
+*.log
