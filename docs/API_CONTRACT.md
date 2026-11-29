@@ -15,7 +15,7 @@ Base URL for local development is `http://localhost:8000`. All five successful r
 Returns an array of country summaries, one per economy in the current dataset.
 
 ```json
-[{"iso3":"NGA","name":"Nigeria","region":"Sub-Saharan Africa","access_score":44.2,"green_score":68.5,"quadrant":"Green Gap","unbanked_adults":58400000}]
+[{"iso3":"NGA","name":"Nigeria","region":"Sub-Saharan Africa","access_score":44.2,"green_score":68.5,"quadrant":"Green Gap","unbanked_adults":58400000,"account_ownership":50.0,"borrowed_formal":7.0,"income_group":"Lower-middle income"}]
 ```
 
 Scores are numbers from 0 to 100. `unbanked_adults` is a nonnegative integer. Quadrants are `Green Gap`, `Green Leaders`, `Access First` and `Emerging Base`.
@@ -63,6 +63,8 @@ Probabilities and effects are rounded to four decimal places. Bands are low belo
     "f1": 0.79,
     "is_mock": true
   },
+  "data_status": "synthetic",
+  "quadrant_thresholds": {"access": 44.400000000000006, "green_readiness": 44.8},
   "index_weights": {
     "access": {"findex_account_ownership": 0.45, "imf_branches_and_agents": 0.3, "sme_credit_access": 0.25},
     "green_readiness": {"firms_energy_management": 0.4, "renewable_energy_share": 0.35, "co2_intensity_inverted": 0.25}
@@ -71,3 +73,30 @@ Probabilities and effects are rounded to four decimal places. Bands are low belo
 ```
 
 The example shows one economy for brevity. The API returns all supported ISO3 codes. Metrics describe a trained model only when its artifact supplies measured metrics and `is_mock` is false.
+
+## Frontend integration fields
+
+Country summaries and details send account_ownership and available borrowed_formal as percentages from 0 through 100. Divide these values by 100 in the frontend, including values at or below 1. Formal borrowing means borrowing from a formal financial institution. Optional income_group is a display label. Details also mirror borrowing as indicators.borrowed_formal_pct.
+
+Country details can include the following fields when available.
+
+~~~json
+{
+  "drivers": [
+    {"feature": "has_internet", "effect": -0.14},
+    {"feature": "has_mobile", "effect": 0.12}
+  ],
+  "exclusion": {
+    "gender": [{"label": "Men", "value": 53}, {"label": "Women", "value": 47}],
+    "location": [{"label": "Urban", "value": 61}, {"label": "Rural", "value": 39}],
+    "income": [{"label": "Richest 60%", "value": 59}, {"label": "Poorest 40%", "value": 36}]
+  },
+  "green_ready_unbanked": 16200000
+}
+~~~
+
+This example shows two drivers for brevity. Drivers use score-request keys and signed probability units, ordered by absolute effect. A value of 0.12 represents +12 percentage points. In the real dataset they are respondent-level SHAP effects averaged by economy. Each available exclusion split has two groups in the displayed order and uses 0–100 percentages. Optional fields and incomplete splits are omitted. The opportunity count is in adults.
+
+Metadata adds data_status (synthetic or real) and quadrant_thresholds (access and green_readiness, both on the 0–100 scale). Use data_status for the country-data badge, model_metrics.is_mock for the model metrics and /api/health.model_loaded for artifact availability. Chart dividers should use quadrant_thresholds. Scores at or above a threshold are high. model_metrics.test_n is present when the artifact supplies a held-out test size.
+
+Account ownership and formal borrowing are available for all 28 demo countries. The demo has illustrative drivers and exclusion splits for Nigeria, Kenya, Ghana, Rwanda and Brazil.

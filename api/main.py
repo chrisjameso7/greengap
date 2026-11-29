@@ -1,4 +1,5 @@
 import logging
+from statistics import median
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -6,7 +7,10 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import TypeAdapter
 
-from .schemas import Country, CountryDetail, Health, Meta, ScoreRequest, ScoreResponse
+from .schemas import (
+    Country, CountryDataset, CountryDetail, Health, Meta, QuadrantThresholds,
+    ScoreRequest, ScoreResponse,
+)
 from .scoring import Scorer
 from .weights import INDEX_WEIGHTS
 
@@ -16,11 +20,29 @@ DATA = Path(__file__).resolve().parents[1] / "data" / "processed" / "country_sco
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    records = TypeAdapter(list[CountryDetail]).validate_json(DATA.read_bytes())
+    raw = DATA.read_bytes()
+    if raw.lstrip().startswith(b"["):
+        records = TypeAdapter(list[CountryDetail]).validate_json(raw)
+        if not records:
+            raise ValueError("Country data must contain at least one record")
+        dataset = CountryDataset(
+            countries=records, data_status="synthetic",
+            quadrant_thresholds=QuadrantThresholds(
+                access=median(record.access_score for record in records),
+                green_readiness=median(record.green_score for record in records),
+            ),
+        )
+    else:
+        dataset = CountryDataset.model_validate_json(raw)
+    records = dataset.countries
+    for record in records:
+        if record.account_ownership is None:
+            record.account_ownership = record.actual_access
     countries = {record.iso3: record for record in records}
     if not records or len(countries) != len(records):
         raise ValueError("Country data must contain unique ISO3 records")
     app.state.countries = countries
+    app.state.dataset = dataset
     app.state.scorer = Scorer()
     yield
 
@@ -36,12 +58,12 @@ def health(request: Request):
     return {"status": "ok", "model_loaded": request.app.state.scorer.model is not None}
 
 
-@app.get("/api/countries", response_model=list[Country])
+@app.get("/api/countries", response_model=list[Country], response_model_exclude_none=True)
 def countries(request: Request):
     return list(request.app.state.countries.values())
 
 
-@app.get("/api/countries/{iso3}", response_model=CountryDetail)
+@app.get("/api/countries/{iso3}", response_model=CountryDetail, response_model_exclude_none=True)
 def country(iso3: str, request: Request):
     result = request.app.state.countries.get(iso3.upper())
     if result is None:
@@ -61,7 +83,7 @@ def score(profile: ScoreRequest, request: Request):
         raise HTTPException(503, "Scoring is temporarily unavailable") from exc
 
 
-@app.get("/api/meta", response_model=Meta)
+@app.get("/api/meta", response_model=Meta, response_model_exclude_none=True)
 def meta(request: Request):
     return {
         "features": {
@@ -72,4 +94,6 @@ def meta(request: Request):
         },
         "model_metrics": request.app.state.scorer.metrics,
         "index_weights": INDEX_WEIGHTS,
+        "data_status": request.app.state.dataset.data_status,
+        "quadrant_thresholds": request.app.state.dataset.quadrant_thresholds,
     }

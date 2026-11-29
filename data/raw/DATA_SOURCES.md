@@ -17,3 +17,19 @@ Prepare UTF-8 CSVs with one row per ISO 3166-1 alpha-3 economy and the following
 - Optional Findex extract columns are `predicted_access` (survey-weighted country mean of positive-class model probabilities multiplied by 100) and `unlock_insight` (a reviewed country-specific recommendation).
 
 The checked-in output uses synthetic demo inputs. Keep raw datasets and microdata local.
+
+### Optional panel inputs in findex.csv
+
+| Columns | Values |
+| --- | --- |
+| borrowed_formal_pct | Adults who borrowed from a formal financial institution, as a 0–100 percentage. |
+| men_pct, women_pct | Account ownership rates by gender. |
+| urban_pct, rural_pct | Account ownership rates by location. |
+| richest_60_pct, poorest_40_pct | Account ownership rates by income group. |
+| income_group | Display label from the selected World Bank income classification vintage. |
+| green_ready_unbanked | Whole-person count from a documented opportunity estimate. |
+| driver_<feature> | Country mean of signed SHAP effects in probability units, using a score-request feature key. |
+
+Supply both group rates to publish a split. For real driver inputs, explain respondent predictions using a consistent probability-scale background and model and average each feature's signed effect by economy using survey weights. Use blank cells for unavailable values.
+
+Run the builder with --data-status real once the inputs are verified real-data extracts. It defaults to synthetic. The processed JSON stores that status and the scoring-cohort thresholds together with its country records.

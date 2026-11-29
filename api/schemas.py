@@ -9,6 +9,7 @@ Finite = Annotated[float, Field(allow_inf_nan=False)]
 Gender = Literal["female", "male"]
 Education = Literal["primary_or_less", "secondary", "tertiary"]
 Quintile = Annotated[int, Field(ge=1, le=5)]
+DataStatus = Literal["synthetic", "real"]
 Quadrant = Literal["Green Gap", "Green Leaders", "Access First", "Emerging Base"]
 
 
@@ -21,6 +22,33 @@ class Health(Schema):
     model_loaded: bool
 
 
+class QuadrantThresholds(Schema):
+    access: Percent
+    green_readiness: Percent
+
+
+class Factor(Schema):
+    feature: Literal[
+        "economy", "age", "gender", "education", "income_quintile",
+        "employed", "urban", "has_mobile", "has_internet",
+    ]
+    effect: Annotated[float, Field(ge=-1, le=1)]
+
+
+class ExclusionGroup(Schema):
+    label: str
+    value: Percent
+
+
+GroupPair = Annotated[list[ExclusionGroup], Field(min_length=2, max_length=2)]
+
+
+class Exclusion(Schema):
+    gender: GroupPair | None = None
+    location: GroupPair | None = None
+    income: GroupPair | None = None
+
+
 class Country(Schema):
     iso3: ISO3
     name: str
@@ -30,12 +58,26 @@ class Country(Schema):
     quadrant: Quadrant
     unbanked_adults: Annotated[int, Field(ge=0)]
 
+    account_ownership: Percent | None = None
+    borrowed_formal: Percent | None = None
+    income_group: str | None = None
+
 
 class CountryDetail(Country):
     indicators: dict[str, Finite]
     predicted_access: Percent
     actual_access: Percent
     unlock_insight: str
+
+    drivers: Annotated[list[Factor], Field(min_length=1, max_length=9)] | None = None
+    exclusion: Exclusion | None = None
+    green_ready_unbanked: Annotated[int, Field(ge=0)] | None = None
+
+
+class CountryDataset(Schema):
+    data_status: DataStatus
+    quadrant_thresholds: QuadrantThresholds
+    countries: Annotated[list[CountryDetail], Field(min_length=1)]
 
 
 class ScoreRequest(Schema):
@@ -48,11 +90,6 @@ class ScoreRequest(Schema):
     urban: bool
     has_mobile: bool
     has_internet: bool
-
-
-class Factor(Schema):
-    feature: str
-    effect: Annotated[float, Field(ge=-1, le=1)]
 
 
 class ScoreResponse(Schema):
@@ -73,6 +110,7 @@ class ModelMetrics(Schema):
     auc: Probability
     f1: Probability
     is_mock: bool
+    test_n: Annotated[int, Field(gt=0)] | None = None
 
 
 class IndexWeights(Schema):
@@ -84,3 +122,5 @@ class Meta(Schema):
     features: Features
     model_metrics: ModelMetrics
     index_weights: IndexWeights
+    data_status: DataStatus
+    quadrant_thresholds: QuadrantThresholds
