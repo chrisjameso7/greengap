@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 26 26">
+  <title>GreenGap</title>
+  <circle cx="13" cy="13" r="12.5" fill="#5CF2A6"/>
+  <path d="M7 17.5V13M11 17.5V10M15 17.5c0-5 2.5-8 6-8.5-.3 4.5-2.8 7-6 7.5" fill="none" stroke="#050C0A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
