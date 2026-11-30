@@ -35,7 +35,13 @@ export function ScoreView() {
       </div>
 
       <div className="flex flex-wrap items-stretch gap-[18px]">
-        <ScoreForm value={form} onChange={setForm} onReset={() => setForm(EXAMPLE_PROFILE)} countries={countries.data} />
+        <ScoreForm
+          value={form}
+          onChange={setForm}
+          onReset={() => setForm(EXAMPLE_PROFILE)}
+          countries={countries.data}
+          scorable={meta.data?.features.economies}
+        />
 
         <section aria-label="Result" className="flex min-w-0 flex-[999_1_600px] flex-col gap-[18px]">
           <ScoreHero
@@ -47,7 +53,17 @@ export function ScoreView() {
             average={average}
           />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-[18px]">
-            <WhyThisScore result={result} request={request} countryName={countryName} />
+            <WhyThisScore
+              result={result}
+              request={request}
+              countryName={countryName}
+              note={
+                demoModel
+                  ? undefined
+                  : // The API's default SHAP reference profile (api/scoring.py); update if the backend changes it.
+                    "Measured against a reference adult: 30, female, urban, secondary-educated, employed, middle income, with a phone and internet, in Nigeria."
+              }
+            />
             <ProductCards products={matchProducts(form)} />
           </div>
           <LeverBanner result={result} request={request} countryName={countryName} />

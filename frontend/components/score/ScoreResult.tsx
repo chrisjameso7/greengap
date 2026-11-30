@@ -105,10 +105,13 @@ export function WhyThisScore({
   result,
   request,
   countryName,
+  note,
 }: {
   result: ScoreResponse | undefined;
   request: ScoreRequest;
   countryName: string;
+  /** Optional line under the chart saying what the effects are measured against. */
+  note?: string;
 }) {
   // The trained model explains scores against a fixed reference profile, so answers that
   // match the reference come back with an effect of 0; they carry no information here.
@@ -129,6 +132,7 @@ export function WhyThisScore({
       ) : (
         Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="my-3 h-4" />)
       )}
+      {result && note && <p className="mb-0 mt-3 text-xs text-fg-faint">{note}</p>}
     </div>
   );
 }

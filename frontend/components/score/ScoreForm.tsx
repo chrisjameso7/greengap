@@ -27,15 +27,18 @@ export function ScoreForm({
   onChange,
   onReset,
   countries,
+  scorable,
 }: {
   value: ProfileForm;
   onChange: (next: ProfileForm) => void;
   onReset: () => void;
   countries: Country[] | undefined;
+  /** ISO3 codes the API can score (meta.features.economies). Undefined = no restriction. */
+  scorable?: string[];
 }) {
   const set = <K extends keyof ProfileForm>(k: K, v: ProfileForm[K]) => onChange({ ...value, [k]: v });
   const options = countries
-    ? [...countries].sort((a, b) => a.name.localeCompare(b.name))
+    ? countries.filter((c) => !scorable || scorable.includes(c.iso3)).sort((a, b) => a.name.localeCompare(b.name))
     : [{ iso3: value.economy, name: value.economy }];
 
   return (

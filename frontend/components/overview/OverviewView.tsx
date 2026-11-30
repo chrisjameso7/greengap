@@ -28,7 +28,7 @@ export function OverviewView() {
   return (
     <>
       <section className="flex flex-wrap gap-[18px]">
-        <HeroCard />
+        <HeroCard economies={countries.data?.length} />
         <GapHeadlineCard state={countries} />
       </section>
 

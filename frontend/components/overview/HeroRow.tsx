@@ -5,7 +5,7 @@ import { regionKeyOf } from "@/lib/segments";
 import type { Country } from "@/lib/types";
 import type { AsyncState } from "@/lib/useAsync";
 
-export function HeroCard() {
+export function HeroCard({ economies }: { economies?: number }) {
   return (
     <div className="card min-w-0 flex-[999_1_560px] overflow-hidden px-6 py-9 sm:px-11 sm:pb-10 sm:pt-11">
       <div aria-hidden="true" className="absolute -right-[120px] -top-[140px] h-[420px] w-[420px] rounded-full border-[60px] border-decor-ring" />
@@ -19,7 +19,7 @@ export function HeroCard() {
           Capital is missing where green potential is <span className="text-amber">highest.</span>
         </h1>
         <p className="m-0 max-w-[560px] text-[17px] leading-[1.55] text-fg-lead">
-          GreenGap scores 140+ economies on access to formal finance and on green readiness, then shows lenders exactly
+          GreenGap scores {economies ? `${economies} economies` : "economies"} on access to formal finance and on green readiness, then shows lenders exactly
           where the two don’t meet.
         </p>
         <div className="mt-1.5 flex flex-wrap gap-2.5">

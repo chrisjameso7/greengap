@@ -46,6 +46,9 @@ const LIMITS = [
   "“High” and “low” are relative: the live data splits each score at its median across the scored economies, so adding or removing countries can move a country between segments. Countries near the split sit close to two segments.",
   "Green readiness is measured mostly at firm level, while access is measured for adults. The gap compares two populations, not one.",
   "The access model and its SHAP drivers describe associations in survey data. They do not prove that changing one answer causes the change shown.",
+  "The model was tested on a random sample of respondents, not on unseen countries or a later survey year, so its accuracy for new settings is untested.",
+  "Country-level drivers are preliminary: they come from a small SHAP sample per economy and should not be read as stable national rankings.",
+  "The model predicts account ownership only. Green readiness is a separate country-level index, not something the model scores for a person.",
   "A profile score is a likelihood of having formal finance today. It is not a credit decision and must not be used as one.",
 ];
 
@@ -210,6 +213,11 @@ export function MethodView() {
               Score a profile
             </Link>
             . SHAP values explain how much each answer moves the prediction.
+          </p>
+          <p className="mb-5 mt-0 text-[13px] leading-relaxed text-fg-soft">
+            Trained on Global Findex 2025 microdata (2024 survey round): 144,090 adults in 140 economies. The target is owning an
+            account at a financial institution or through mobile money. Metrics are survey-weighted, from a 20% held-out sample of
+            respondents; the served model was then refit on all the data.
           </p>
           <Async
             state={meta}
