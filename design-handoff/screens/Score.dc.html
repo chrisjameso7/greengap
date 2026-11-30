@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GreenGap — Score a profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050C0A}
+a{color:#5CF2A6;text-decoration:none}a:hover{color:#A8FFD2}
+.d{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+select{font:600 14px Inter,sans-serif;padding:12px 16px;border:1px solid #2A423A;border-radius:16px;background:#08120F;color:#EEF6F2;min-height:46px;width:100%}
+.sw{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:999px;background:#22352F;position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#93A69E;transition:all .2s}
+.sw:checked{background:#5CF2A6}.sw:checked::after{left:23px;background:#04140D}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #050C0A; color: #EEF6F2; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px 16px 56px; box-sizing: border-box">
+
+<div style="position: sticky; top: 16px; z-index: 20; display: flex; justify-content: center">
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 7px 7px 18px; background: #0F1E19; border: 1px solid #22372F; border-radius: 999px; box-shadow: 0 18px 50px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.09), inset 0 -1px 0 rgba(0,0,0,0.4)">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; color: #EEF6F2; margin-right: 10px">
+<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#5CF2A6"></circle><path d="M7 17.5V13M11 17.5V10M15 17.5c0-5 2.5-8 6-8.5-.3 4.5-2.8 7-6 7.5" fill="none" stroke="#050C0A" stroke-width="2.2" stroke-linecap="round"></path></svg>
+<span class="d" style="font-weight: 700; font-size: 17px; letter-spacing: -0.02em">GreenGap</span>
+</a>
+<a href="Main.dc.html" style="color: #B9C9C2; padding: 10px 16px; border-radius: 999px; font-weight: 500">Overview</a>
+<a href="Country.dc.html" style="color: #B9C9C2; padding: 10px 16px; border-radius: 999px; font-weight: 500">Countries</a>
+<a href="Score.dc.html" style="color: #050C0A; background: #EEF6F2; padding: 10px 18px; border-radius: 999px; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,0.8)">Score a profile</a>
+<a href="Main.dc.html#method" style="color: #B9C9C2; padding: 10px 16px; border-radius: 999px; font-weight: 500">Method</a>
+<span style="margin-left: 6px; padding: 11px 16px; border-radius: 999px; background: #17302A; color: #5CF2A6; font-size: 12px; font-weight: 600">● Model live</span>
+</nav>
+</div>
+
+<main style="max-width: 1320px; margin: 0 auto; padding-top: 40px; display: flex; flex-direction: column; gap: 18px">
+<div style="padding: 8px 8px 6px">
+<h1 class="d" style="margin: 0; font-size: 48px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 700">Score a profile</h1>
+<p style="margin: 10px 0 0; color: #A9BBB3; font-size: 16px; max-width: 640px; line-height: 1.5">Describe a person or small business owner. The model returns how likely they are to have formal finance — and why. No collateral or credit history needed.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: stretch">
+<form aria-label="Profile" style="flex: 1 1 360px; background: #0C1915; border: 1px solid #1C2E28; border-radius: 32px; padding: 26px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<h2 class="d" style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em">Profile</h2>
+<button type="button" onClick="{{reset}}" style="background: #142721; border: 1px solid #2A423A; color: #EEF6F2; border-radius: 999px; padding: 9px 14px; font: 600 12px Inter, sans-serif; cursor: pointer; min-height: 38px">Load example</button>
+</div>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #93A69E; font-weight: 500">Country<select onChange="{{setCountry}}" value="{{f.country}}"><option>Nigeria</option><option>Kenya</option><option>Ghana</option><option>Ethiopia</option></select></label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #93A69E; font-weight: 500">Age group<select onChange="{{setAge}}" value="{{f.age}}"><option>15–24</option><option>25–34</option><option>35–54</option><option>55+</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #93A69E; font-weight: 500">Gender<select onChange="{{setGender}}" value="{{f.gender}}"><option>Female</option><option>Male</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #93A69E; font-weight: 500">Education<select onChange="{{setEdu}}" value="{{f.edu}}"><option>Primary or less</option><option>Secondary</option><option>Tertiary</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #93A69E; font-weight: 500">Income group<select onChange="{{setInc}}" value="{{f.inc}}"><option>Poorest 40%</option><option>Richest 60%</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #93A69E; font-weight: 500">Work<select onChange="{{setWork}}" value="{{f.work}}"><option>Self-employed / trader</option><option>Employed</option><option>Not working</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #93A69E; font-weight: 500">Location<select onChange="{{setLoc}}" value="{{f.loc}}"><option>Rural</option><option>Urban</option></select></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px">
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: #101F1A; border-radius: 18px; font-weight: 500">Owns a mobile phone<input class="sw" type="checkbox" checked="{{f.phone}}" onChange="{{togPhone}}"></label>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: #101F1A; border-radius: 18px; font-weight: 500">Uses the internet<input class="sw" type="checkbox" checked="{{f.net}}" onChange="{{togNet}}"></label>
+</div>
+<div class="d" style="margin-top: auto; font-size: 12px; color: #7E918A; padding: 12px 14px; border: 1px dashed #2A423A; border-radius: 14px">POST /api/score → probability, band, top_factors</div>
+</form>
+
+<section aria-label="Result" style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<div style="background: #0C1915; border: 1px solid #1C2E28; border-radius: 32px; padding: 30px; display: flex; flex-wrap: wrap; gap: 30px; align-items: center; position: relative; overflow: hidden">
+<div style="position: absolute; right: -80px; bottom: -120px; width: 300px; height: 300px; border-radius: 50%; border: 48px solid #10261E"></div>
+<div style="width: 220px; height: 220px; flex: none; border-radius: 50%; background: conic-gradient({{bandColor}} 0 {{prob}}%, #1C2E28 {{prob}}% 100%); display: flex; align-items: center; justify-content: center; position: relative; box-shadow: 0 0 60px {{bandGlow}}">
+<div style="width: 176px; height: 176px; border-radius: 50%; background: #0C1915; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+<span class="d" style="font-size: 64px; font-weight: 700; letter-spacing: -0.04em; line-height: 1">{{prob}}<span style="font-size: 26px">%</span></span>
+<span style="font-size: 12px; color: #93A69E">likelihood</span>
+</div>
+</div>
+<div style="flex: 1 1 260px; position: relative; display: flex; flex-direction: column; gap: 14px">
+<span style="align-self: flex-start; padding: 7px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; background: {{bandColor}}; color: #04140D">{{band}} access</span>
+<div class="d" style="font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em">{{headline}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<div style="padding: 12px 16px; background: #101F1A; border-radius: 16px"><div style="font-size: 12px; color: #93A69E">{{f.country}} average</div><div class="d" style="font-size: 22px; font-weight: 700">{{avg}}%</div></div>
+<div style="padding: 12px 16px; background: #101F1A; border-radius: 16px"><div style="font-size: 12px; color: #93A69E">Difference</div><div class="d" style="font-size: 22px; font-weight: 700; color: {{diffColor}}">{{diff}} pts</div></div>
+</div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px">
+<div style="background: #0C1915; border: 1px solid #1C2E28; border-radius: 32px; padding: 26px">
+<h2 class="d" style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em">Why this score</h2>
+<p style="margin: 4px 0 16px; color: #93A69E; font-size: 13px">Effect of each answer vs the country average (pts)</p>
+<sc-for list="{{factors}}" as="d" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 140px 1fr 40px; align-items: center; gap: 10px; padding: 6px 0">
+<span style="font-size: 13px; color: #D3E0DA">{{d.label}}</span>
+<div style="position: relative; height: 16px">
+<div style="position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 1px dashed #2E463E"></div>
+<div style="position: absolute; top: 0; height: 16px; left: {{d.left}}%; width: {{d.w}}%; background: {{d.color}}; border-radius: {{d.radius}}"></div>
+</div>
+<span class="d" style="text-align: right; font-weight: 700; color: {{d.text}}">{{d.label2}}</span>
+</div>
+</sc-for>
+</div>
+<div style="background: #0C1915; border: 1px solid #1C2E28; border-radius: 32px; padding: 26px; display: flex; flex-direction: column; gap: 10px">
+<h2 class="d" style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em">Best-fit products</h2>
+<p style="margin: 0 0 6px; color: #93A69E; font-size: 13px">Matched to this profile's barriers</p>
+<sc-for list="{{products}}" as="p" hint-placeholder-count="3">
+<div style="display: flex; gap: 14px; padding: 14px; background: #101F1A; border-radius: 20px">
+<span class="d" style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: {{p.c}}; color: #04140D; display: flex; align-items: center; justify-content: center; font-weight: 700">{{p.n}}</span>
+<span><span style="display: block; font-weight: 600">{{p.name}} <span style="font-size: 11px; font-weight: 700; color: #5CF2A6; background: #123526; padding: 2px 8px; border-radius: 999px; margin-left: 4px">{{p.tag}}</span></span><span style="display: block; font-size: 13px; color: #A9BBB3; margin-top: 4px; line-height: 1.45">{{p.why}}</span></span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="background: #FFB547; color: #1A1003; border-radius: 28px; padding: 22px 26px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; align-items: center; position: relative; overflow: hidden">
+<div style="position: absolute; left: -30px; top: -40px; width: 120px; height: 120px; border-radius: 50%; border: 22px solid #FFC56F"></div>
+<div style="position: relative; font-size: 15px; padding-left: 70px"><b>Biggest single lever:</b> {{lever}}</div>
+<a href="Country.dc.html" style="position: relative; background: #1A1003; color: #FFB547; padding: 12px 18px; border-radius: 999px; font-weight: 600">{{f.country}} profile →</a>
+</div>
+</section>
+</div>
+<p style="margin: 0; padding: 0 8px; font-size: 12px; color: #7E918A">Illustrative scoring in this mockup; the live app calls the trained model. Not a credit decision.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = this.example(); }
+  example() { return { country: 'Nigeria', age: '25–34', gender: 'Female', edu: 'Secondary', inc: 'Poorest 40%', work: 'Self-employed / trader', loc: 'Rural', phone: true, net: false }; }
+  renderVals() {
+    const f = this.state;
+    const base = { Nigeria: 45, Kenya: 82, Ghana: 68, Ethiopia: 46 }[f.country];
+    const eff = [
+      ['Mobile phone', f.phone ? 8 : -12],
+      ['Internet use', f.net ? 9 : -6],
+      [f.edu, { 'Primary or less': -8, 'Secondary': 4, 'Tertiary': 12 }[f.edu]],
+      [f.inc, f.inc === 'Poorest 40%' ? -7 : 5],
+      [f.loc, f.loc === 'Rural' ? -5 : 5],
+      [f.work.split(' /')[0], { 'Self-employed / trader': 2, 'Employed': 7, 'Not working': -6 }[f.work]],
+      [f.gender, f.gender === 'Female' ? -3 : 3],
+      ['Age ' + f.age, { '15–24': -6, '25–34': 2, '35–54': 4, '55+': -2 }[f.age]]
+    ];
+    const prob = Math.max(3, Math.min(97, base + eff.reduce((s, e) => s + e[1], 0)));
+    const band = prob < 35 ? 'Low' : prob <= 65 ? 'Medium' : 'High';
+    const bandColor = band === 'Low' ? '#FFB547' : band === 'Medium' ? '#8FB8FF' : '#5CF2A6';
+    const headline = band === 'Low' ? 'Likely shut out of formal finance today.' : band === 'Medium' ? 'Within reach with the right product.' : 'Well served by formal finance.';
+    const factors = eff.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6).map(([label, v]) => ({
+      label, label2: (v > 0 ? '+' : '') + v, left: v > 0 ? 50 : 50 + v / 26 * 100, w: Math.abs(v) / 26 * 100,
+      radius: v > 0 ? '0 999px 999px 0' : '999px 0 0 999px',
+      color: v > 0 ? '#8FB8FF' : '#FFB547', text: v > 0 ? '#A9C7FF' : '#FFC871' }));
+    const pr = [];
+    if (f.phone && !f.net) pr.push({ name: 'USSD mobile money', tag: 'Offline', why: 'Has a phone but no data — USSD wallets work without internet.' });
+    if (f.loc === 'Rural') pr.push({ name: 'Pay-as-you-go solar', tag: 'Builds credit', why: 'Daily repayments create a credit record without collateral.' });
+    if (f.work.startsWith('Self')) pr.push({ name: 'Cash-flow MSME loan', tag: 'Green-linked', why: 'Priced on sales history; cheaper for energy-saving upgrades.' });
+    if (!f.phone) pr.push({ name: 'Agent-assisted account', tag: 'Low barrier', why: 'Opened at a local agent with basic ID, no phone needed.' });
+    if (pr.length < 2) pr.push({ name: 'Green savings goal', tag: 'Low barrier', why: 'Automated savings toward efficient equipment.' });
+    const cols = ['#5CF2A6', '#FFB547', '#8FB8FF'];
+    const products = pr.slice(0, 3).map((p, i) => ({ ...p, n: '0' + (i + 1), c: cols[i] }));
+    const worst = eff.slice().sort((a, b) => a[1] - b[1])[0];
+    const set = k => e => this.setState({ [k]: e.target.value });
+    return {
+      f, prob, band, bandColor, bandGlow: bandColor + '33', headline, avg: base,
+      diff: (prob - base > 0 ? '+' : '') + (prob - base), diffColor: prob >= base ? '#5CF2A6' : '#FFC871',
+      factors, products, lever: worst[0] + ' (' + worst[1] + ' pts) — fixing this moves the score most.',
+      setCountry: set('country'), setAge: set('age'), setGender: set('gender'), setEdu: set('edu'),
+      setInc: set('inc'), setWork: set('work'), setLoc: set('loc'),
+      togPhone: () => this.setState({ phone: !f.phone }), togNet: () => this.setState({ net: !f.net }),
+      reset: () => this.setState(this.example())
+    };
+  }
+}
+</script>
+</body>
+</html>

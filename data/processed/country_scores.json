@@ -1,0 +1,1261 @@
+{
+  "data_status": "synthetic",
+  "quadrant_thresholds": {
+    "access": 44.400000000000006,
+    "green_readiness": 44.8
+  },
+  "countries": [
+    {
+      "iso3": "BGD",
+      "name": "Bangladesh",
+      "region": "South Asia",
+      "access_score": 38.0,
+      "green_score": 28.7,
+      "quadrant": "Emerging Base",
+      "unbanked_adults": 55000000,
+      "account_ownership": 56.0,
+      "borrowed_formal": 15.0,
+      "indicators": {
+        "account_ownership_pct": 56.0,
+        "mobile_money_pct": 38.0,
+        "branches_per_100k": 9.0,
+        "mobile_agents_per_100k": 750.0,
+        "sme_loan_access_pct": 20.0,
+        "firms_energy_mgmt_pct": 35.0,
+        "renewable_energy_pct": 22.0,
+        "co2_per_gdp": 0.32,
+        "account_ownership_pct_normalized": 39.726,
+        "mobile_money_pct_normalized": 46.875,
+        "branches_per_100k_normalized": 20.0,
+        "mobile_agents_per_100k_normalized": 90.05,
+        "sme_loan_access_pct_normalized": 14.286,
+        "firms_energy_mgmt_pct_normalized": 15.517,
+        "renewable_energy_pct_normalized": 18.293,
+        "co2_per_gdp_normalized": 64.179,
+        "borrowed_formal_pct": 15.0,
+        "borrowed_formal_pct_normalized": 22.727
+      },
+      "predicted_access": 58.0,
+      "actual_access": 56.0,
+      "unlock_insight": "Pilot cash-flow underwriting and guarantees for small businesses."
+    },
+    {
+      "iso3": "BRA",
+      "name": "Brazil",
+      "region": "Latin America & Caribbean",
+      "access_score": 60.3,
+      "green_score": 59.2,
+      "quadrant": "Green Leaders",
+      "unbanked_adults": 21840000,
+      "account_ownership": 87.0,
+      "borrowed_formal": 29.0,
+      "income_group": "Upper-middle income",
+      "indicators": {
+        "account_ownership_pct": 87.0,
+        "mobile_money_pct": 32.0,
+        "branches_per_100k": 18.0,
+        "mobile_agents_per_100k": 230.0,
+        "sme_loan_access_pct": 39.0,
+        "firms_energy_mgmt_pct": 60.0,
+        "renewable_energy_pct": 47.0,
+        "co2_per_gdp": 0.25,
+        "account_ownership_pct_normalized": 82.192,
+        "mobile_money_pct_normalized": 37.5,
+        "branches_per_100k_normalized": 50.0,
+        "mobile_agents_per_100k_normalized": 25.373,
+        "sme_loan_access_pct_normalized": 48.214,
+        "firms_energy_mgmt_pct_normalized": 58.621,
+        "renewable_energy_pct_normalized": 48.78,
+        "co2_per_gdp_normalized": 74.627,
+        "borrowed_formal_pct": 29.0,
+        "borrowed_formal_pct_normalized": 54.545
+      },
+      "predicted_access": 85.0,
+      "actual_access": 87.0,
+      "unlock_insight": "Expand agent coverage and improve cash and float availability.",
+      "drivers": [
+        {
+          "feature": "has_internet",
+          "effect": -0.09
+        },
+        {
+          "feature": "income_quintile",
+          "effect": -0.08
+        },
+        {
+          "feature": "has_mobile",
+          "effect": 0.07
+        },
+        {
+          "feature": "education",
+          "effect": 0.05
+        },
+        {
+          "feature": "urban",
+          "effect": -0.05
+        },
+        {
+          "feature": "employed",
+          "effect": 0.04
+        }
+      ],
+      "exclusion": {
+        "gender": [
+          {
+            "label": "Men",
+            "value": 89.0
+          },
+          {
+            "label": "Women",
+            "value": 85.0
+          }
+        ],
+        "location": [
+          {
+            "label": "Urban",
+            "value": 92.0
+          },
+          {
+            "label": "Rural",
+            "value": 80.0
+          }
+        ],
+        "income": [
+          {
+            "label": "Richest 60%",
+            "value": 93.0
+          },
+          {
+            "label": "Poorest 40%",
+            "value": 78.0
+          }
+        ]
+      },
+      "green_ready_unbanked": 8000000
+    },
+    {
+      "iso3": "CAN",
+      "name": "Canada",
+      "region": "North America",
+      "access_score": 77.6,
+      "green_score": 49.8,
+      "quadrant": "Green Leaders",
+      "unbanked_adults": 343000,
+      "account_ownership": 99.0,
+      "borrowed_formal": 46.0,
+      "indicators": {
+        "account_ownership_pct": 99.0,
+        "mobile_money_pct": 27.0,
+        "branches_per_100k": 20.0,
+        "mobile_agents_per_100k": 33.0,
+        "sme_loan_access_pct": 67.0,
+        "firms_energy_mgmt_pct": 65.0,
+        "renewable_energy_pct": 23.0,
+        "co2_per_gdp": 0.32,
+        "account_ownership_pct_normalized": 98.63,
+        "mobile_money_pct_normalized": 29.688,
+        "branches_per_100k_normalized": 56.667,
+        "mobile_agents_per_100k_normalized": 0.871,
+        "sme_loan_access_pct_normalized": 98.214,
+        "firms_energy_mgmt_pct_normalized": 67.241,
+        "renewable_energy_pct_normalized": 19.512,
+        "co2_per_gdp_normalized": 64.179,
+        "borrowed_formal_pct": 46.0,
+        "borrowed_formal_pct_normalized": 93.182
+      },
+      "predicted_access": 98.0,
+      "actual_access": 99.0,
+      "unlock_insight": "Expand agent coverage and improve cash and float availability."
+    },
+    {
+      "iso3": "CHL",
+      "name": "Chile",
+      "region": "Latin America & Caribbean",
+      "access_score": 60.7,
+      "green_score": 51.5,
+      "quadrant": "Green Leaders",
+      "unbanked_adults": 1771000,
+      "account_ownership": 89.0,
+      "borrowed_formal": 31.0,
+      "indicators": {
+        "account_ownership_pct": 89.0,
+        "mobile_money_pct": 20.0,
+        "branches_per_100k": 14.0,
+        "mobile_agents_per_100k": 120.0,
+        "sme_loan_access_pct": 46.0,
+        "firms_energy_mgmt_pct": 62.0,
+        "renewable_energy_pct": 31.0,
+        "co2_per_gdp": 0.31,
+        "account_ownership_pct_normalized": 84.932,
+        "mobile_money_pct_normalized": 18.75,
+        "branches_per_100k_normalized": 36.667,
+        "mobile_agents_per_100k_normalized": 11.692,
+        "sme_loan_access_pct_normalized": 60.714,
+        "firms_energy_mgmt_pct_normalized": 62.069,
+        "renewable_energy_pct_normalized": 29.268,
+        "co2_per_gdp_normalized": 65.672,
+        "borrowed_formal_pct": 31.0,
+        "borrowed_formal_pct_normalized": 59.091
+      },
+      "predicted_access": 88.0,
+      "actual_access": 89.0,
+      "unlock_insight": "Expand agent coverage and improve cash and float availability."
+    },
+    {
+      "iso3": "COL",
+      "name": "Colombia",
+      "region": "Latin America & Caribbean",
+      "access_score": 45.4,
+      "green_score": 44.0,
+      "quadrant": "Access First",
+      "unbanked_adults": 13248000,
+      "account_ownership": 68.0,
+      "borrowed_formal": 19.0,
+      "indicators": {
+        "account_ownership_pct": 68.0,
+        "mobile_money_pct": 27.0,
+        "branches_per_100k": 13.0,
+        "mobile_agents_per_100k": 310.0,
+        "sme_loan_access_pct": 34.0,
+        "firms_energy_mgmt_pct": 49.0,
+        "renewable_energy_pct": 31.0,
+        "co2_per_gdp": 0.27,
+        "account_ownership_pct_normalized": 56.164,
+        "mobile_money_pct_normalized": 29.688,
+        "branches_per_100k_normalized": 33.333,
+        "mobile_agents_per_100k_normalized": 35.323,
+        "sme_loan_access_pct_normalized": 39.286,
+        "firms_energy_mgmt_pct_normalized": 39.655,
+        "renewable_energy_pct_normalized": 29.268,
+        "co2_per_gdp_normalized": 71.642,
+        "borrowed_formal_pct": 19.0,
+        "borrowed_formal_pct_normalized": 31.818
+      },
+      "predicted_access": 70.0,
+      "actual_access": 68.0,
+      "unlock_insight": "Extend formal banking coverage through shared service points."
+    },
+    {
+      "iso3": "DEU",
+      "name": "Germany",
+      "region": "Europe & Central Asia",
+      "access_score": 78.2,
+      "green_score": 64.5,
+      "quadrant": "Green Leaders",
+      "unbanked_adults": 730000,
+      "account_ownership": 99.0,
+      "borrowed_formal": 41.0,
+      "indicators": {
+        "account_ownership_pct": 99.0,
+        "mobile_money_pct": 12.0,
+        "branches_per_100k": 24.0,
+        "mobile_agents_per_100k": 34.0,
+        "sme_loan_access_pct": 64.0,
+        "firms_energy_mgmt_pct": 79.0,
+        "renewable_energy_pct": 21.0,
+        "co2_per_gdp": 0.16,
+        "account_ownership_pct_normalized": 98.63,
+        "mobile_money_pct_normalized": 6.25,
+        "branches_per_100k_normalized": 70.0,
+        "mobile_agents_per_100k_normalized": 0.995,
+        "sme_loan_access_pct_normalized": 92.857,
+        "firms_energy_mgmt_pct_normalized": 91.379,
+        "renewable_energy_pct_normalized": 17.073,
+        "co2_per_gdp_normalized": 88.06,
+        "borrowed_formal_pct": 41.0,
+        "borrowed_formal_pct_normalized": 81.818
+      },
+      "predicted_access": 98.0,
+      "actual_access": 99.0,
+      "unlock_insight": "Expand agent coverage and improve cash and float availability."
+    },
+    {
+      "iso3": "EGY",
+      "name": "Egypt",
+      "region": "Middle East & North Africa",
+      "access_score": 14.0,
+      "green_score": 13.8,
+      "quadrant": "Emerging Base",
+      "unbanked_adults": 45820000,
+      "account_ownership": 42.0,
+      "borrowed_formal": 6.0,
+      "indicators": {
+        "account_ownership_pct": 42.0,
+        "mobile_money_pct": 12.0,
+        "branches_per_100k": 6.0,
+        "mobile_agents_per_100k": 80.0,
+        "sme_loan_access_pct": 17.0,
+        "firms_energy_mgmt_pct": 33.0,
+        "renewable_energy_pct": 7.0,
+        "co2_per_gdp": 0.51,
+        "account_ownership_pct_normalized": 20.548,
+        "mobile_money_pct_normalized": 6.25,
+        "branches_per_100k_normalized": 10.0,
+        "mobile_agents_per_100k_normalized": 6.716,
+        "sme_loan_access_pct_normalized": 8.929,
+        "firms_energy_mgmt_pct_normalized": 12.069,
+        "renewable_energy_pct_normalized": 0.0,
+        "co2_per_gdp_normalized": 35.821,
+        "borrowed_formal_pct": 6.0,
+        "borrowed_formal_pct_normalized": 2.273
+      },
+      "predicted_access": 46.0,
+      "actual_access": 42.0,
+      "unlock_insight": "Expand agent coverage and improve cash and float availability."
+    },
+    {
+      "iso3": "ETH",
+      "name": "Ethiopia",
+      "region": "Sub-Saharan Africa",
+      "access_score": 14.8,
+      "green_score": 58.2,
+      "quadrant": "Green Gap",
+      "unbanked_adults": 41040000,
+      "account_ownership": 46.0,
+      "borrowed_formal": 8.0,
+      "indicators": {
+        "account_ownership_pct": 46.0,
+        "mobile_money_pct": 17.0,
+        "branches_per_100k": 4.0,
+        "mobile_agents_per_100k": 140.0,
+        "sme_loan_access_pct": 13.0,
+        "firms_energy_mgmt_pct": 29.0,
+        "renewable_energy_pct": 87.0,
+        "co2_per_gdp": 0.16,
+        "account_ownership_pct_normalized": 26.027,
+        "mobile_money_pct_normalized": 14.062,
+        "branches_per_100k_normalized": 3.333,
+        "mobile_agents_per_100k_normalized": 14.179,
+        "sme_loan_access_pct_normalized": 1.786,
+        "firms_energy_mgmt_pct_normalized": 5.172,
+        "renewable_energy_pct_normalized": 97.561,
+        "co2_per_gdp_normalized": 88.06,
+        "borrowed_formal_pct": 8.0,
+        "borrowed_formal_pct_normalized": 6.818
+      },
+      "predicted_access": 42.0,
+      "actual_access": 46.0,
+      "unlock_insight": "Pilot cash-flow underwriting and guarantees for small businesses."
+    },
+    {
+      "iso3": "GBR",
+      "name": "United Kingdom",
+      "region": "Europe & Central Asia",
+      "access_score": 73.4,
+      "green_score": 59.4,
+      "quadrant": "Green Leaders",
+      "unbanked_adults": 555000,
+      "account_ownership": 99.0,
+      "borrowed_formal": 43.0,
+      "indicators": {
+        "account_ownership_pct": 99.0,
+        "mobile_money_pct": 26.0,
+        "branches_per_100k": 13.0,
+        "mobile_agents_per_100k": 43.0,
+        "sme_loan_access_pct": 65.0,
+        "firms_energy_mgmt_pct": 73.0,
+        "renewable_energy_pct": 16.0,
+        "co2_per_gdp": 0.13,
+        "account_ownership_pct_normalized": 98.63,
+        "mobile_money_pct_normalized": 28.125,
+        "branches_per_100k_normalized": 33.333,
+        "mobile_agents_per_100k_normalized": 2.114,
+        "sme_loan_access_pct_normalized": 94.643,
+        "firms_energy_mgmt_pct_normalized": 81.034,
+        "renewable_energy_pct_normalized": 10.976,
+        "co2_per_gdp_normalized": 92.537,
+        "borrowed_formal_pct": 43.0,
+        "borrowed_formal_pct_normalized": 86.364
+      },
+      "predicted_access": 98.0,
+      "actual_access": 99.0,
+      "unlock_insight": "Expand agent coverage and improve cash and float availability."
+    },
+    {
+      "iso3": "GHA",
+      "name": "Ghana",
+      "region": "Sub-Saharan Africa",
+      "access_score": 44.6,
+      "green_score": 45.6,
+      "quadrant": "Green Leaders",
+      "unbanked_adults": 6417000,
+      "account_ownership": 69.0,
+      "borrowed_formal": 12.0,
+      "income_group": "Lower-middle income",
+      "indicators": {
+        "account_ownership_pct": 69.0,
+        "mobile_money_pct": 58.0,
+        "branches_per_100k": 6.0,
+        "mobile_agents_per_100k": 590.0,
+        "sme_loan_access_pct": 27.0,
+        "firms_energy_mgmt_pct": 43.0,
+        "renewable_energy_pct": 41.0,
+        "co2_per_gdp": 0.23,
+        "account_ownership_pct_normalized": 57.534,
+        "mobile_money_pct_normalized": 78.125,
+        "branches_per_100k_normalized": 10.0,
+        "mobile_agents_per_100k_normalized": 70.149,
+        "sme_loan_access_pct_normalized": 26.786,
+        "firms_energy_mgmt_pct_normalized": 29.31,
+        "renewable_energy_pct_normalized": 41.463,
+        "co2_per_gdp_normalized": 77.612,
+        "borrowed_formal_pct": 12.0,
+        "borrowed_formal_pct_normalized": 15.909
+      },
+      "predicted_access": 65.0,
+      "actual_access": 69.0,
+      "unlock_insight": "Extend formal banking coverage through shared service points.",
+      "drivers": [
+        {
+          "feature": "has_mobile",
+          "effect": 0.13
+        },
+        {
+          "feature": "has_internet",
+          "effect": -0.11
+        },
+        {
+          "feature": "urban",
+          "effect": -0.08
+        },
+        {
+          "feature": "income_quintile",
+          "effect": -0.06
+        },
+        {
+          "feature": "education",
+          "effect": 0.04
+        },
+        {
+          "feature": "employed",
+          "effect": 0.03
+        }
+      ],
+      "exclusion": {
+        "gender": [
+          {
+            "label": "Men",
+            "value": 73.0
+          },
+          {
+            "label": "Women",
+            "value": 65.0
+          }
+        ],
+        "location": [
+          {
+            "label": "Urban",
+            "value": 80.0
+          },
+          {
+            "label": "Rural",
+            "value": 59.0
+          }
+        ],
+        "income": [
+          {
+            "label": "Richest 60%",
+            "value": 77.0
+          },
+          {
+            "label": "Poorest 40%",
+            "value": 56.0
+          }
+        ]
+      },
+      "green_ready_unbanked": 2100000
+    },
+    {
+      "iso3": "IDN",
+      "name": "Indonesia",
+      "region": "East Asia & Pacific",
+      "access_score": 40.6,
+      "green_score": 32.5,
+      "quadrant": "Emerging Base",
+      "unbanked_adults": 82680000,
+      "account_ownership": 61.0,
+      "borrowed_formal": 16.0,
+      "indicators": {
+        "account_ownership_pct": 61.0,
+        "mobile_money_pct": 29.0,
+        "branches_per_100k": 15.0,
+        "mobile_agents_per_100k": 400.0,
+        "sme_loan_access_pct": 27.0,
+        "firms_energy_mgmt_pct": 48.0,
+        "renewable_energy_pct": 24.0,
+        "co2_per_gdp": 0.48,
+        "account_ownership_pct_normalized": 46.575,
+        "mobile_money_pct_normalized": 32.812,
+        "branches_per_100k_normalized": 40.0,
+        "mobile_agents_per_100k_normalized": 46.517,
+        "sme_loan_access_pct_normalized": 26.786,
+        "firms_energy_mgmt_pct_normalized": 37.931,
+        "renewable_energy_pct_normalized": 20.732,
+        "co2_per_gdp_normalized": 40.299,
+        "borrowed_formal_pct": 16.0,
+        "borrowed_formal_pct_normalized": 25.0
+      },
+      "predicted_access": 65.0,
+      "actual_access": 61.0,
+      "unlock_insight": "Pilot cash-flow underwriting and guarantees for small businesses."
+    },
+    {
+      "iso3": "IND",
+      "name": "India",
+      "region": "South Asia",
+      "access_score": 53.9,
+      "green_score": 39.9,
+      "quadrant": "Access First",
+      "unbanked_adults": 185300000,
+      "account_ownership": 83.0,
+      "borrowed_formal": 13.0,
+      "indicators": {
+        "account_ownership_pct": 83.0,
+        "mobile_money_pct": 8.0,
+        "branches_per_100k": 15.0,
+        "mobile_agents_per_100k": 430.0,
+        "sme_loan_access_pct": 25.0,
+        "firms_energy_mgmt_pct": 54.0,
+        "renewable_energy_pct": 36.0,
+        "co2_per_gdp": 0.53,
+        "account_ownership_pct_normalized": 76.712,
+        "mobile_money_pct_normalized": 0.0,
+        "branches_per_100k_normalized": 40.0,
+        "mobile_agents_per_100k_normalized": 50.249,
+        "sme_loan_access_pct_normalized": 23.214,
+        "firms_energy_mgmt_pct_normalized": 48.276,
+        "renewable_energy_pct_normalized": 35.366,
+        "co2_per_gdp_normalized": 32.836,
+        "borrowed_formal_pct": 13.0,
+        "borrowed_formal_pct_normalized": 18.182
+      },
+      "predicted_access": 81.0,
+      "actual_access": 83.0,
+      "unlock_insight": "Pilot cash-flow underwriting and guarantees for small businesses."
+    },
+    {
+      "iso3": "JPN",
+      "name": "Japan",
+      "region": "East Asia & Pacific",
+      "access_score": 79.9,
+      "green_score": 52.6,
+      "quadrant": "Green Leaders",
+      "unbanked_adults": 2180000,
+      "account_ownership": 98.0,
+      "borrowed_formal": 33.0,
+      "indicators": {
+        "account_ownership_pct": 98.0,
+        "mobile_money_pct": 34.0,
+        "branches_per_100k": 33.0,
+        "mobile_agents_per_100k": 35.0,
+        "sme_loan_access_pct": 59.0,
+        "firms_energy_mgmt_pct": 74.0,
+        "renewable_energy_pct": 9.0,
+        "co2_per_gdp": 0.25,
+        "account_ownership_pct_normalized": 97.26,
+        "mobile_money_pct_normalized": 40.625,
+        "branches_per_100k_normalized": 100.0,
+        "mobile_agents_per_100k_normalized": 1.119,
+        "sme_loan_access_pct_normalized": 83.929,
+        "firms_energy_mgmt_pct_normalized": 82.759,
+        "renewable_energy_pct_normalized": 2.439,
+        "co2_per_gdp_normalized": 74.627,
+        "borrowed_formal_pct": 33.0,
+        "borrowed_formal_pct_normalized": 63.636
+      },
+      "predicted_access": 97.0,
+      "actual_access": 98.0,
+      "unlock_insight": "Expand agent coverage and improve cash and float availability."
+    },
+    {
+      "iso3": "KEN",
+      "name": "Kenya",
+      "region": "Sub-Saharan Africa",
+      "access_score": 53.4,
+      "green_score": 62.9,
+      "quadrant": "Green Leaders",
+      "unbanked_adults": 7098000,
+      "account_ownership": 79.0,
+      "borrowed_formal": 23.0,
+      "income_group": "Lower-middle income",
+      "indicators": {
+        "account_ownership_pct": 79.0,
+        "mobile_money_pct": 72.0,
+        "branches_per_100k": 5.0,
+        "mobile_agents_per_100k": 830.0,
+        "sme_loan_access_pct": 24.0,
+        "firms_energy_mgmt_pct": 48.0,
+        "renewable_energy_pct": 68.0,
+        "co2_per_gdp": 0.17,
+        "account_ownership_pct_normalized": 71.233,
+        "mobile_money_pct_normalized": 100.0,
+        "branches_per_100k_normalized": 6.667,
+        "mobile_agents_per_100k_normalized": 100.0,
+        "sme_loan_access_pct_normalized": 21.429,
+        "firms_energy_mgmt_pct_normalized": 37.931,
+        "renewable_energy_pct_normalized": 74.39,
+        "co2_per_gdp_normalized": 86.567,
+        "borrowed_formal_pct": 23.0,
+        "borrowed_formal_pct_normalized": 40.909
+      },
+      "predicted_access": 76.0,
+      "actual_access": 79.0,
+      "unlock_insight": "Extend formal banking coverage through shared service points.",
+      "drivers": [
+        {
+          "feature": "has_mobile",
+          "effect": 0.16
+        },
+        {
+          "feature": "has_internet",
+          "effect": -0.08
+        },
+        {
+          "feature": "urban",
+          "effect": -0.07
+        },
+        {
+          "feature": "income_quintile",
+          "effect": -0.06
+        },
+        {
+          "feature": "education",
+          "effect": 0.04
+        },
+        {
+          "feature": "employed",
+          "effect": 0.02
+        }
+      ],
+      "exclusion": {
+        "gender": [
+          {
+            "label": "Men",
+            "value": 82.0
+          },
+          {
+            "label": "Women",
+            "value": 76.0
+          }
+        ],
+        "location": [
+          {
+            "label": "Urban",
+            "value": 86.0
+          },
+          {
+            "label": "Rural",
+            "value": 74.0
+          }
+        ],
+        "income": [
+          {
+            "label": "Richest 60%",
+            "value": 85.0
+          },
+          {
+            "label": "Poorest 40%",
+            "value": 70.0
+          }
+        ]
+      },
+      "green_ready_unbanked": 2800000
+    },
+    {
+      "iso3": "MAR",
+      "name": "Morocco",
+      "region": "Middle East & North Africa",
+      "access_score": 30.4,
+      "green_score": 31.6,
+      "quadrant": "Emerging Base",
+      "unbanked_adults": 14535000,
+      "account_ownership": 49.0,
+      "borrowed_formal": 10.0,
+      "indicators": {
+        "account_ownership_pct": 49.0,
+        "mobile_money_pct": 9.0,
+        "branches_per_100k": 21.0,
+        "mobile_agents_per_100k": 110.0,
+        "sme_loan_access_pct": 26.0,
+        "firms_energy_mgmt_pct": 46.0,
+        "renewable_energy_pct": 12.0,
+        "co2_per_gdp": 0.33,
+        "account_ownership_pct_normalized": 30.137,
+        "mobile_money_pct_normalized": 1.562,
+        "branches_per_100k_normalized": 60.0,
+        "mobile_agents_per_100k_normalized": 10.448,
+        "sme_loan_access_pct_normalized": 25.0,
+        "firms_energy_mgmt_pct_normalized": 34.483,
+        "renewable_energy_pct_normalized": 6.098,
+        "co2_per_gdp_normalized": 62.687,
+        "borrowed_formal_pct": 10.0,
+        "borrowed_formal_pct_normalized": 11.364
+      },
+      "predicted_access": 51.0,
+      "actual_access": 49.0,
+      "unlock_insight": "Expand agent coverage and improve cash and float availability."
+    },
+    {
+      "iso3": "MEX",
+      "name": "Mexico",
+      "region": "Latin America & Caribbean",
+      "access_score": 29.3,
+      "green_score": 31.5,
+      "quadrant": "Emerging Base",
+      "unbanked_adults": 44440000,
+      "account_ownership": 56.0,
+      "borrowed_formal": 14.0,
+      "indicators": {
+        "account_ownership_pct": 56.0,
+        "mobile_money_pct": 14.0,
+        "branches_per_100k": 12.0,
+        "mobile_agents_per_100k": 135.0,
+        "sme_loan_access_pct": 23.0,
+        "firms_energy_mgmt_pct": 47.0,
+        "renewable_energy_pct": 11.0,
+        "co2_per_gdp": 0.34,
+        "account_ownership_pct_normalized": 39.726,
+        "mobile_money_pct_normalized": 9.375,
+        "branches_per_100k_normalized": 30.0,
+        "mobile_agents_per_100k_normalized": 13.557,
+        "sme_loan_access_pct_normalized": 19.643,
+        "firms_energy_mgmt_pct_normalized": 36.207,
+        "renewable_energy_pct_normalized": 4.878,
+        "co2_per_gdp_normalized": 61.194,
+        "borrowed_formal_pct": 14.0,
+        "borrowed_formal_pct_normalized": 20.455
+      },
+      "predicted_access": 59.0,
+      "actual_access": 56.0,
+      "unlock_insight": "Expand agent coverage and improve cash and float availability."
+    },
+    {
+      "iso3": "NGA",
+      "name": "Nigeria",
+      "region": "Sub-Saharan Africa",
+      "access_score": 44.2,
+      "green_score": 68.5,
+      "quadrant": "Green Gap",
+      "unbanked_adults": 58400000,
+      "account_ownership": 50.0,
+      "borrowed_formal": 7.0,
+      "income_group": "Lower-middle income",
+      "indicators": {
+        "account_ownership_pct": 50.0,
+        "mobile_money_pct": 15.0,
+        "branches_per_100k": 4.0,
+        "mobile_agents_per_100k": 390.0,
+        "sme_loan_access_pct": 62.917,
+        "firms_energy_mgmt_pct": 63.77,
+        "renewable_energy_pct": 61.0,
+        "co2_per_gdp": 0.23,
+        "account_ownership_pct_normalized": 31.507,
+        "mobile_money_pct_normalized": 10.938,
+        "branches_per_100k_normalized": 3.333,
+        "mobile_agents_per_100k_normalized": 45.274,
+        "sme_loan_access_pct_normalized": 90.923,
+        "firms_energy_mgmt_pct_normalized": 65.121,
+        "renewable_energy_pct_normalized": 65.854,
+        "co2_per_gdp_normalized": 77.612,
+        "borrowed_formal_pct": 7.0,
+        "borrowed_formal_pct_normalized": 4.545
+      },
+      "predicted_access": 46.0,
+      "actual_access": 50.0,
+      "unlock_insight": "Expand agent banking liquidity in northern rural corridors and pilot cash-flow underwriting for energy-efficient MSMEs.",
+      "drivers": [
+        {
+          "feature": "has_internet",
+          "effect": -0.14
+        },
+        {
+          "feature": "has_mobile",
+          "effect": 0.12
+        },
+        {
+          "feature": "urban",
+          "effect": -0.09
+        },
+        {
+          "feature": "income_quintile",
+          "effect": -0.07
+        },
+        {
+          "feature": "education",
+          "effect": 0.05
+        },
+        {
+          "feature": "employed",
+          "effect": 0.03
+        }
+      ],
+      "exclusion": {
+        "gender": [
+          {
+            "label": "Men",
+            "value": 53.0
+          },
+          {
+            "label": "Women",
+            "value": 47.0
+          }
+        ],
+        "location": [
+          {
+            "label": "Urban",
+            "value": 61.0
+          },
+          {
+            "label": "Rural",
+            "value": 39.0
+          }
+        ],
+        "income": [
+          {
+            "label": "Richest 60%",
+            "value": 59.0
+          },
+          {
+            "label": "Poorest 40%",
+            "value": 36.0
+          }
+        ]
+      },
+      "green_ready_unbanked": 16200000
+    },
+    {
+      "iso3": "PAK",
+      "name": "Pakistan",
+      "region": "South Asia",
+      "access_score": 8.2,
+      "green_score": 27.6,
+      "quadrant": "Emerging Base",
+      "unbanked_adults": 116070000,
+      "account_ownership": 27.0,
+      "borrowed_formal": 5.0,
+      "indicators": {
+        "account_ownership_pct": 27.0,
+        "mobile_money_pct": 19.0,
+        "branches_per_100k": 11.0,
+        "mobile_agents_per_100k": 250.0,
+        "sme_loan_access_pct": 12.0,
+        "firms_energy_mgmt_pct": 26.0,
+        "renewable_energy_pct": 42.0,
+        "co2_per_gdp": 0.41,
+        "account_ownership_pct_normalized": 0.0,
+        "mobile_money_pct_normalized": 17.188,
+        "branches_per_100k_normalized": 26.667,
+        "mobile_agents_per_100k_normalized": 27.861,
+        "sme_loan_access_pct_normalized": 0.0,
+        "firms_energy_mgmt_pct_normalized": 0.0,
+        "renewable_energy_pct_normalized": 42.683,
+        "co2_per_gdp_normalized": 50.746,
+        "borrowed_formal_pct": 5.0,
+        "borrowed_formal_pct_normalized": 0.0
+      },
+      "predicted_access": 31.0,
+      "actual_access": 27.0,
+      "unlock_insight": "Pilot low-fee transaction accounts with simplified onboarding."
+    },
+    {
+      "iso3": "PER",
+      "name": "Peru",
+      "region": "Latin America & Caribbean",
+      "access_score": 37.0,
+      "green_score": 40.8,
+      "quadrant": "Emerging Base",
+      "unbanked_adults": 11180000,
+      "account_ownership": 57.0,
+      "borrowed_formal": 18.0,
+      "indicators": {
+        "account_ownership_pct": 57.0,
+        "mobile_money_pct": 17.0,
+        "branches_per_100k": 12.0,
+        "mobile_agents_per_100k": 300.0,
+        "sme_loan_access_pct": 32.0,
+        "firms_energy_mgmt_pct": 44.0,
+        "renewable_energy_pct": 28.0,
+        "co2_per_gdp": 0.23,
+        "account_ownership_pct_normalized": 41.096,
+        "mobile_money_pct_normalized": 14.062,
+        "branches_per_100k_normalized": 30.0,
+        "mobile_agents_per_100k_normalized": 34.08,
+        "sme_loan_access_pct_normalized": 35.714,
+        "firms_energy_mgmt_pct_normalized": 31.034,
+        "renewable_energy_pct_normalized": 25.61,
+        "co2_per_gdp_normalized": 77.612,
+        "borrowed_formal_pct": 18.0,
+        "borrowed_formal_pct_normalized": 29.545
+      },
+      "predicted_access": 59.0,
+      "actual_access": 57.0,
+      "unlock_insight": "Extend formal banking coverage through shared service points."
+    },
+    {
+      "iso3": "PHL",
+      "name": "Philippines",
+      "region": "East Asia & Pacific",
+      "access_score": 36.8,
+      "green_score": 37.7,
+      "quadrant": "Emerging Base",
+      "unbanked_adults": 31730000,
+      "account_ownership": 62.0,
+      "borrowed_formal": 15.0,
+      "indicators": {
+        "account_ownership_pct": 62.0,
+        "mobile_money_pct": 42.0,
+        "branches_per_100k": 10.0,
+        "mobile_agents_per_100k": 320.0,
+        "sme_loan_access_pct": 26.0,
+        "firms_energy_mgmt_pct": 47.0,
+        "renewable_energy_pct": 30.0,
+        "co2_per_gdp": 0.39,
+        "account_ownership_pct_normalized": 47.945,
+        "mobile_money_pct_normalized": 53.125,
+        "branches_per_100k_normalized": 23.333,
+        "mobile_agents_per_100k_normalized": 36.567,
+        "sme_loan_access_pct_normalized": 25.0,
+        "firms_energy_mgmt_pct_normalized": 36.207,
+        "renewable_energy_pct_normalized": 28.049,
+        "co2_per_gdp_normalized": 53.731,
+        "borrowed_formal_pct": 15.0,
+        "borrowed_formal_pct_normalized": 22.727
+      },
+      "predicted_access": 64.0,
+      "actual_access": 62.0,
+      "unlock_insight": "Extend formal banking coverage through shared service points."
+    },
+    {
+      "iso3": "RWA",
+      "name": "Rwanda",
+      "region": "Sub-Saharan Africa",
+      "access_score": 45.9,
+      "green_score": 63.2,
+      "quadrant": "Green Leaders",
+      "unbanked_adults": 2380000,
+      "account_ownership": 72.0,
+      "borrowed_formal": 15.0,
+      "income_group": "Low income",
+      "indicators": {
+        "account_ownership_pct": 72.0,
+        "mobile_money_pct": 60.0,
+        "branches_per_100k": 5.0,
+        "mobile_agents_per_100k": 540.0,
+        "sme_loan_access_pct": 29.0,
+        "firms_energy_mgmt_pct": 39.0,
+        "renewable_energy_pct": 79.0,
+        "co2_per_gdp": 0.12,
+        "account_ownership_pct_normalized": 61.644,
+        "mobile_money_pct_normalized": 81.25,
+        "branches_per_100k_normalized": 6.667,
+        "mobile_agents_per_100k_normalized": 63.93,
+        "sme_loan_access_pct_normalized": 30.357,
+        "firms_energy_mgmt_pct_normalized": 22.414,
+        "renewable_energy_pct_normalized": 87.805,
+        "co2_per_gdp_normalized": 94.03,
+        "borrowed_formal_pct": 15.0,
+        "borrowed_formal_pct_normalized": 22.727
+      },
+      "predicted_access": 69.0,
+      "actual_access": 72.0,
+      "unlock_insight": "Extend formal banking coverage through shared service points.",
+      "drivers": [
+        {
+          "feature": "has_mobile",
+          "effect": 0.12
+        },
+        {
+          "feature": "has_internet",
+          "effect": -0.08
+        },
+        {
+          "feature": "urban",
+          "effect": -0.06
+        },
+        {
+          "feature": "income_quintile",
+          "effect": -0.05
+        },
+        {
+          "feature": "education",
+          "effect": 0.03
+        },
+        {
+          "feature": "employed",
+          "effect": 0.02
+        }
+      ],
+      "exclusion": {
+        "gender": [
+          {
+            "label": "Men",
+            "value": 76.0
+          },
+          {
+            "label": "Women",
+            "value": 69.0
+          }
+        ],
+        "location": [
+          {
+            "label": "Urban",
+            "value": 82.0
+          },
+          {
+            "label": "Rural",
+            "value": 68.0
+          }
+        ],
+        "income": [
+          {
+            "label": "Richest 60%",
+            "value": 80.0
+          },
+          {
+            "label": "Poorest 40%",
+            "value": 60.0
+          }
+        ]
+      },
+      "green_ready_unbanked": 1050000
+    },
+    {
+      "iso3": "SEN",
+      "name": "Senegal",
+      "region": "Sub-Saharan Africa",
+      "access_score": 27.1,
+      "green_score": 38.6,
+      "quadrant": "Emerging Base",
+      "unbanked_adults": 4601000,
+      "account_ownership": 57.0,
+      "borrowed_formal": 9.0,
+      "indicators": {
+        "account_ownership_pct": 57.0,
+        "mobile_money_pct": 48.0,
+        "branches_per_100k": 5.0,
+        "mobile_agents_per_100k": 360.0,
+        "sme_loan_access_pct": 15.0,
+        "firms_energy_mgmt_pct": 36.0,
+        "renewable_energy_pct": 41.0,
+        "co2_per_gdp": 0.29,
+        "account_ownership_pct_normalized": 41.096,
+        "mobile_money_pct_normalized": 62.5,
+        "branches_per_100k_normalized": 6.667,
+        "mobile_agents_per_100k_normalized": 41.542,
+        "sme_loan_access_pct_normalized": 5.357,
+        "firms_energy_mgmt_pct_normalized": 17.241,
+        "renewable_energy_pct_normalized": 41.463,
+        "co2_per_gdp_normalized": 68.657,
+        "borrowed_formal_pct": 9.0,
+        "borrowed_formal_pct_normalized": 9.091
+      },
+      "predicted_access": 54.0,
+      "actual_access": 57.0,
+      "unlock_insight": "Pilot cash-flow underwriting and guarantees for small businesses."
+    },
+    {
+      "iso3": "SWE",
+      "name": "Sweden",
+      "region": "Europe & Central Asia",
+      "access_score": 71.7,
+      "green_score": 86.8,
+      "quadrant": "Green Leaders",
+      "unbanked_adults": 0,
+      "account_ownership": 100.0,
+      "borrowed_formal": 45.0,
+      "indicators": {
+        "account_ownership_pct": 100.0,
+        "mobile_money_pct": 44.0,
+        "branches_per_100k": 10.0,
+        "mobile_agents_per_100k": 26.0,
+        "sme_loan_access_pct": 64.0,
+        "firms_energy_mgmt_pct": 84.0,
+        "renewable_energy_pct": 58.0,
+        "co2_per_gdp": 0.08,
+        "account_ownership_pct_normalized": 100.0,
+        "mobile_money_pct_normalized": 56.25,
+        "branches_per_100k_normalized": 23.333,
+        "mobile_agents_per_100k_normalized": 0.0,
+        "sme_loan_access_pct_normalized": 92.857,
+        "firms_energy_mgmt_pct_normalized": 100.0,
+        "renewable_energy_pct_normalized": 62.195,
+        "co2_per_gdp_normalized": 100.0,
+        "borrowed_formal_pct": 45.0,
+        "borrowed_formal_pct_normalized": 90.909
+      },
+      "predicted_access": 99.0,
+      "actual_access": 100.0,
+      "unlock_insight": "Expand agent coverage and improve cash and float availability."
+    },
+    {
+      "iso3": "TZA",
+      "name": "Tanzania",
+      "region": "Sub-Saharan Africa",
+      "access_score": 27.7,
+      "green_score": 59.3,
+      "quadrant": "Green Gap",
+      "unbanked_adults": 18095000,
+      "account_ownership": 53.0,
+      "borrowed_formal": 11.0,
+      "indicators": {
+        "account_ownership_pct": 53.0,
+        "mobile_money_pct": 45.0,
+        "branches_per_100k": 3.0,
+        "mobile_agents_per_100k": 530.0,
+        "sme_loan_access_pct": 17.0,
+        "firms_energy_mgmt_pct": 32.0,
+        "renewable_energy_pct": 83.0,
+        "co2_per_gdp": 0.14,
+        "account_ownership_pct_normalized": 35.616,
+        "mobile_money_pct_normalized": 57.812,
+        "branches_per_100k_normalized": 0.0,
+        "mobile_agents_per_100k_normalized": 62.687,
+        "sme_loan_access_pct_normalized": 8.929,
+        "firms_energy_mgmt_pct_normalized": 10.345,
+        "renewable_energy_pct_normalized": 92.683,
+        "co2_per_gdp_normalized": 91.045,
+        "borrowed_formal_pct": 11.0,
+        "borrowed_formal_pct_normalized": 13.636
+      },
+      "predicted_access": 55.0,
+      "actual_access": 53.0,
+      "unlock_insight": "Extend formal banking coverage through shared service points."
+    },
+    {
+      "iso3": "UGA",
+      "name": "Uganda",
+      "region": "Sub-Saharan Africa",
+      "access_score": 36.0,
+      "green_score": 64.1,
+      "quadrant": "Green Gap",
+      "unbanked_adults": 8670000,
+      "account_ownership": 66.0,
+      "borrowed_formal": 14.0,
+      "indicators": {
+        "account_ownership_pct": 66.0,
+        "mobile_money_pct": 55.0,
+        "branches_per_100k": 3.0,
+        "mobile_agents_per_100k": 570.0,
+        "sme_loan_access_pct": 16.0,
+        "firms_energy_mgmt_pct": 33.0,
+        "renewable_energy_pct": 89.0,
+        "co2_per_gdp": 0.1,
+        "account_ownership_pct_normalized": 53.425,
+        "mobile_money_pct_normalized": 73.438,
+        "branches_per_100k_normalized": 0.0,
+        "mobile_agents_per_100k_normalized": 67.662,
+        "sme_loan_access_pct_normalized": 7.143,
+        "firms_energy_mgmt_pct_normalized": 12.069,
+        "renewable_energy_pct_normalized": 100.0,
+        "co2_per_gdp_normalized": 97.015,
+        "borrowed_formal_pct": 14.0,
+        "borrowed_formal_pct_normalized": 20.455
+      },
+      "predicted_access": 62.0,
+      "actual_access": 66.0,
+      "unlock_insight": "Extend formal banking coverage through shared service points."
+    },
+    {
+      "iso3": "USA",
+      "name": "United States",
+      "region": "North America",
+      "access_score": 82.0,
+      "green_score": 43.8,
+      "quadrant": "Access First",
+      "unbanked_adults": 8160000,
+      "account_ownership": 97.0,
+      "borrowed_formal": 49.0,
+      "indicators": {
+        "account_ownership_pct": 97.0,
+        "mobile_money_pct": 24.0,
+        "branches_per_100k": 30.0,
+        "mobile_agents_per_100k": 46.0,
+        "sme_loan_access_pct": 68.0,
+        "firms_energy_mgmt_pct": 61.0,
+        "renewable_energy_pct": 12.0,
+        "co2_per_gdp": 0.28,
+        "account_ownership_pct_normalized": 95.89,
+        "mobile_money_pct_normalized": 25.0,
+        "branches_per_100k_normalized": 90.0,
+        "mobile_agents_per_100k_normalized": 2.488,
+        "sme_loan_access_pct_normalized": 100.0,
+        "firms_energy_mgmt_pct_normalized": 60.345,
+        "renewable_energy_pct_normalized": 6.098,
+        "co2_per_gdp_normalized": 70.149,
+        "borrowed_formal_pct": 49.0,
+        "borrowed_formal_pct_normalized": 100.0
+      },
+      "predicted_access": 96.0,
+      "actual_access": 97.0,
+      "unlock_insight": "Expand agent coverage and improve cash and float availability."
+    },
+    {
+      "iso3": "VNM",
+      "name": "Vietnam",
+      "region": "East Asia & Pacific",
+      "access_score": 44.1,
+      "green_score": 25.4,
+      "quadrant": "Emerging Base",
+      "unbanked_adults": 17556000,
+      "account_ownership": 78.0,
+      "borrowed_formal": 21.0,
+      "indicators": {
+        "account_ownership_pct": 78.0,
+        "mobile_money_pct": 25.0,
+        "branches_per_100k": 5.0,
+        "mobile_agents_per_100k": 150.0,
+        "sme_loan_access_pct": 33.0,
+        "firms_energy_mgmt_pct": 53.0,
+        "renewable_energy_pct": 23.0,
+        "co2_per_gdp": 0.75,
+        "account_ownership_pct_normalized": 69.863,
+        "mobile_money_pct_normalized": 26.562,
+        "branches_per_100k_normalized": 6.667,
+        "mobile_agents_per_100k_normalized": 15.423,
+        "sme_loan_access_pct_normalized": 37.5,
+        "firms_energy_mgmt_pct_normalized": 46.552,
+        "renewable_energy_pct_normalized": 19.512,
+        "co2_per_gdp_normalized": 0.0,
+        "borrowed_formal_pct": 21.0,
+        "borrowed_formal_pct_normalized": 36.364
+      },
+      "predicted_access": 76.0,
+      "actual_access": 78.0,
+      "unlock_insight": "Extend formal banking coverage through shared service points."
+    },
+    {
+      "iso3": "ZAF",
+      "name": "South Africa",
+      "region": "Sub-Saharan Africa",
+      "access_score": 50.1,
+      "green_score": 26.4,
+      "quadrant": "Access First",
+      "unbanked_adults": 6945000,
+      "account_ownership": 85.0,
+      "borrowed_formal": 17.0,
+      "indicators": {
+        "account_ownership_pct": 85.0,
+        "mobile_money_pct": 37.0,
+        "branches_per_100k": 9.0,
+        "mobile_agents_per_100k": 180.0,
+        "sme_loan_access_pct": 31.0,
+        "firms_energy_mgmt_pct": 57.0,
+        "renewable_energy_pct": 11.0,
+        "co2_per_gdp": 0.66,
+        "account_ownership_pct_normalized": 79.452,
+        "mobile_money_pct_normalized": 45.312,
+        "branches_per_100k_normalized": 20.0,
+        "mobile_agents_per_100k_normalized": 19.154,
+        "sme_loan_access_pct_normalized": 33.929,
+        "firms_energy_mgmt_pct_normalized": 53.448,
+        "renewable_energy_pct_normalized": 4.878,
+        "co2_per_gdp_normalized": 13.433,
+        "borrowed_formal_pct": 17.0,
+        "borrowed_formal_pct_normalized": 27.273
+      },
+      "predicted_access": 83.0,
+      "actual_access": 85.0,
+      "unlock_insight": "Expand agent coverage and improve cash and float availability."
+    }
+  ]
+}
